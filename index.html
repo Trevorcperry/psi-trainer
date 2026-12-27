@@ -201,6 +201,7 @@ ol.steps{margin:8px 0;padding-left:22px}ol.steps li{margin:3px 0;font-variant-nu
 .lnav{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0}
 .trail{margin:8px 0}.trail div{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:4px 0}
 .result h2{color:var(--brick2)}
+.audp{padding:14px 16px}.audp summary{font-size:17px;padding:4px 0}
 .aud{padding:8px 0;border-bottom:1px solid var(--line)}.aud:last-child{border-bottom:0}.aud audio{width:100%;margin-top:6px}
 .nba{border-left:5px solid var(--mi)}.nba h2{font-size:22px;margin:4px 0 6px}
 .qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
@@ -1514,7 +1515,7 @@ async function learn(arg) {
   $('#view').innerHTML = `
   <h2 style="margin:16px 0 4px;font-size:26px">Learn</h2>
   <p class="mute" style="margin:0 0 12px">Short screens with a check question every couple of screens. Reading alone fades fast; answering locks it in.</p>
-  ${audio.length ? `<div class="panel"><h3>Audio lessons</h3><p class="mute small" style="margin:4px 0 8px">Real audio files: they keep playing with your screen locked. Good for the car.</p>${audio.map(a => `<div class="aud"><div class="small"><b>${esc(a.t)}</b> <span class="mute">${esc(a.len || '')}</span></div><audio controls preload="none" src="${esc(a.f)}"></audio></div>`).join('')}</div>` : ''}
+  ${audio.length ? `<details class="panel audp"><summary><b>Audio lessons</b> <span class="mute small">\u00b7 ${audio.length} episodes, keep playing with the screen locked</span></summary>${audio.map(a => `<div class="aud"><div class="small"><b>${esc(a.t)}</b> <span class="mute">${esc(a.len || '')}</span></div><audio controls preload="none" src="${esc(a.f)}"></audio></div>`).join('')}</details>` : ''}
   <div class="modes"><button class="mode" data-x="listen"><b>Listen hands-free</b><span>Questions read aloud with a pause to answer.</span></button><button class="mode" data-x="ref"><b>Quick reference</b><span>Michigan numbers, formulas, mnemonics, traps, exam day.</span></button></div>
   <div class="panel"><b>The full study guide (PDF)</b><div class="row" style="margin-top:8px"><a class="btn2" href="guide-phone.pdf" target="_blank" rel="noopener">Phone layout</a><a class="btn2" href="guide-print.pdf" target="_blank" rel="noopener">Print layout</a></div></div>
   <h3 style="margin:18px 0 8px">Michigan portion (35 questions)</h3><div class="modes">${LES.filter(l => l.sec >= 10).map(card).join('')}</div>
