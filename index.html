@@ -287,7 +287,7 @@ const P = [
   ['2026-12-26T22:45', '2026-12-26T23:30', 'Bad beats, then sleep', 'Clear your bad beats and missed questions. Sleep is when today\u2019s studying gets stored, so don\u2019t skip it.', 'quiz:missed'],
   ['2026-12-27T08:00', '2026-12-27T09:00', 'Morning recall', 'Due cards first, then a Lightning round and a bad-beats slate.', 'cards:due'],
   ['2026-12-27T09:00', '2026-12-27T12:00', 'Learn and drill your weak topics', 'Learn \u2192 the lessons for your 3 weakest topics (Today shows them), then drill each. Contracts, agency and practice are 47% of the national portion.', 'learn:'],
-  ['2026-12-27T12:00', '2026-12-27T13:00', 'Lunch, webcam, system check', 'Get a USB webcam with a mic if your computer has none. Run the PSI System Check and the Secure Browser tutorial in Chrome. Listen to an audio lesson on the way.', 'today:setup'],
+  ['2026-12-27T12:00', '2026-12-27T13:00', 'Lunch and PSI system check', 'Run the PSI System Check in Chrome to confirm your camera and mic work, then the Secure Browser tutorial. Listen to an audio lesson while you eat.', 'today:setup'],
   ['2026-12-27T13:00', '2026-12-27T16:00', 'Full timed simulation', '115 questions, 3 hours, real rules: no paper, no phone, no breaks.', 'exam'],
   ['2026-12-27T16:15', '2026-12-27T17:30', 'Review every miss', 'Missed questions with explanations, then 20 minutes of Math gym.', 'quiz:missed'],
   ['2026-12-27T19:00', '2026-12-27T20:30', 'Evening consolidation', 'Due cards, Number blitz, Look-alikes, one slate. Then set up your desk and room for tomorrow.', 'cards:due'],
@@ -296,7 +296,7 @@ const P = [
   ['2026-12-28T08:45', '2026-12-28T09:30', 'Lockdown', 'Close every app, phone out of the room, clear the desk, restroom.', 'today:setup'],
   ['2026-12-28T09:30', '2026-12-28T10:00', 'Launch the exam', 'Open it in Chrome. Launch opens 30 minutes early; starting more than 15 minutes late forfeits the fee.', ''],
 ].map(([a, b, t, d, go], i) => ({ i, a: new Date(a + ':00-05:00').getTime(), b: new Date(b + ':00-05:00').getTime(), t, d, go }));
-const SETUP = ['Webcam and microphone plugged in and working', 'PSI System Check passed in Chrome (syscheck.bridge.psiexams.com)', 'Secure Browser tutorial run from My Tests', 'Desk cleared: no paper, pens, notes, food, drinks or watch', 'Valid government photo ID with signature ready', 'Phone and smartwatch out of the room', 'Every other app closed', 'Speakers on; no headset or earbuds', 'Restroom right before (no breaks for 3 hours)'];
+const SETUP = ['Camera and microphone working (PSI System Check)', 'PSI System Check passed in Chrome (syscheck.bridge.psiexams.com)', 'Secure Browser tutorial run from My Tests', 'Desk cleared: no paper, pens, notes, food, drinks or watch', 'Valid government photo ID with signature ready', 'Phone and smartwatch out of the room', 'Every other app closed', 'Speakers on; no headset or earbuds', 'Restroom right before (no breaks for 3 hours)'];
 const fmtT = t => new Date(t).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/Detroit' });
 
 /* ---------- router ---------- */
@@ -380,7 +380,6 @@ function today() {
   </div>
   <div class="panel" id="setup">
     <h3>Exam-setup checklist</h3>
-    ${S.check[0] ? '' : `<p class="warn" style="margin:10px 0 6px"><b>Webcam check:</b> the online exam won't start without a working webcam and microphone. Most desktop PCs have neither built in.</p>`}
     ${SETUP.map((t, i) => `<label class="check ${S.check[i] ? 'done' : ''}"><input type="checkbox" data-ck="${i}" ${S.check[i] ? 'checked' : ''}><span class="t">${esc(t)}</span></label>`).join('')}
   </div>
   <div class="panel">
@@ -1517,7 +1516,7 @@ async function learn(arg) {
   <p class="mute" style="margin:0 0 12px">Short screens with a check question every couple of screens. Reading alone fades fast; answering locks it in.</p>
   ${audio.length ? `<details class="panel audp"><summary><b>Audio lessons</b> <span class="mute small">\u00b7 ${audio.length} episodes, keep playing with the screen locked</span></summary>${audio.map(a => `<div class="aud"><div class="small"><b>${esc(a.t)}</b> <span class="mute">${esc(a.len || '')}</span></div><audio controls preload="none" src="${esc(a.f)}"></audio></div>`).join('')}</details>` : ''}
   <div class="modes"><button class="mode" data-x="listen"><b>Listen hands-free</b><span>Questions read aloud with a pause to answer.</span></button><button class="mode" data-x="ref"><b>Quick reference</b><span>Michigan numbers, formulas, mnemonics, traps, exam day.</span></button></div>
-  <div class="panel"><b>The full study guide (PDF)</b><div class="row" style="margin-top:8px"><a class="btn2" href="guide-phone.pdf" target="_blank" rel="noopener">Phone layout</a><a class="btn2" href="guide-print.pdf" target="_blank" rel="noopener">Print layout</a></div></div>
+  <div class="panel"><b>The full study guide (PDF)</b><div class="row" style="margin-top:8px"><a class="btn2" href="guide-phone.pdf" target="_blank" rel="noopener">Phone layout</a><a class="btn2" href="guide-print.pdf" target="_blank" rel="noopener">Print layout</a><a class="btn2" href="bonus-pack.pdf" target="_blank" rel="noopener">Bonus 265 questions</a></div></div>
   <h3 style="margin:18px 0 8px">Michigan portion (35 questions)</h3><div class="modes">${LES.filter(l => l.sec >= 10).map(card).join('')}</div>
   <h3 style="margin:18px 0 8px">National portion (80 questions)</h3><div class="modes">${LES.filter(l => l.sec < 10).map(card).join('')}</div>
   <h3 style="margin:18px 0 8px">Walk-through decision trees</h3><div class="modes">${TREES.map(t => `<button class="mode" data-t="${t.id}"><b>${esc(t.t)}</b><span>${esc(t.d)}${t.p === 'MI' ? ' \u00b7 Michigan' : ''}</span></button>`).join('')}</div>`;
