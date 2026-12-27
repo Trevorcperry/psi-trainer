@@ -153,6 +153,7 @@ input[type=search]{font:inherit;font-size:16px;min-height:44px;width:100%;border
 
 <style>
 .back{min-height:40px;width:44px;padding:0;font-size:20px}
+a.btn2{text-decoration:none;color:inherit}
 .betcard .rec{font-size:34px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
 .up{color:var(--ok)}.dn{color:var(--brick2)}
 .stakes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 6px}
@@ -1515,6 +1516,7 @@ async function learn(arg) {
   <p class="mute" style="margin:0 0 12px">Short screens with a check question every couple of screens. Reading alone fades fast; answering locks it in.</p>
   ${audio.length ? `<div class="panel"><h3>Audio lessons</h3><p class="mute small" style="margin:4px 0 8px">Real audio files: they keep playing with your screen locked. Good for the car.</p>${audio.map(a => `<div class="aud"><div class="small"><b>${esc(a.t)}</b> <span class="mute">${esc(a.len || '')}</span></div><audio controls preload="none" src="${esc(a.f)}"></audio></div>`).join('')}</div>` : ''}
   <div class="modes"><button class="mode" data-x="listen"><b>Listen hands-free</b><span>Questions read aloud with a pause to answer.</span></button><button class="mode" data-x="ref"><b>Quick reference</b><span>Michigan numbers, formulas, mnemonics, traps, exam day.</span></button></div>
+  <div class="panel"><b>The full study guide (PDF)</b><div class="row" style="margin-top:8px"><a class="btn2" href="guide-phone.pdf" target="_blank" rel="noopener">Phone layout</a><a class="btn2" href="guide-print.pdf" target="_blank" rel="noopener">Print layout</a></div></div>
   <h3 style="margin:18px 0 8px">Michigan portion (35 questions)</h3><div class="modes">${LES.filter(l => l.sec >= 10).map(card).join('')}</div>
   <h3 style="margin:18px 0 8px">National portion (80 questions)</h3><div class="modes">${LES.filter(l => l.sec < 10).map(card).join('')}</div>
   <h3 style="margin:18px 0 8px">Walk-through decision trees</h3><div class="modes">${TREES.map(t => `<button class="mode" data-t="${t.id}"><b>${esc(t.t)}</b><span>${esc(t.d)}${t.p === 'MI' ? ' \u00b7 Michigan' : ''}</span></button>`).join('')}</div>`;
