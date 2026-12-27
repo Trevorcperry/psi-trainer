@@ -2,9 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PSI exam trainer</title>
-<meta name="claude:search" content="A phone-first study app for the Michigan real estate salesperson licensing exam. Spaced-repetition flashcards with a listen mode, quizzes that explain why each wrong answer is tempting, a timed 115-question practice exam with a score breakdown, and a countdown study plan. Works like Anki plus a test simulator.">
+<meta name="description" content="Study app for the Michigan real estate salesperson PSI exam: lessons, flashcards, games, betting-style confidence drills, math gym and timed practice exams.">
+<meta name="theme-color" content="#c8371e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PSI trainer">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -33,7 +41,7 @@ h1,h2,h3{line-height:1.1;margin:0}
 <body>
 
 <style>
-.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .top .wrap{display:flex;align-items:center;gap:10px;height:52px}
 .brand{font-weight:800;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
 .brand b{color:var(--brick)}
@@ -54,10 +62,10 @@ h1,h2,h3{line-height:1.1;margin:0}
 </style>
 <nav class="tabs" aria-label="Sections"><div class="wrap">
 <button class="tab" data-v="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Today</button>
+<button class="tab" data-v="learn"><svg viewBox="0 0 24 24"><path d="M4 5.5c3-1.3 5.7-1.3 8 .8 2.3-2.1 5-2.1 8-.8v13c-3-1.3-5.7-1.3-8 .8-2.3-2.1-5-2.1-8-.8z"/><path d="M12 6.3v13"/></svg>Learn</button>
 <button class="tab" data-v="cards"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="13" height="14" rx="2"/><path d="M7.5 3.5h11a2 2 0 0 1 2 2v12"/></svg>Cards</button>
-<button class="tab" data-v="quiz"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 1.9V14"/><circle cx="12" cy="17.5" r=".6"/><rect x="3.5" y="3.5" width="17" height="17" rx="3"/></svg>Quiz</button>
-<button class="tab" data-v="exam"><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4v13H7z"/><path d="M10 12h5M10 15.5h5M10 8.5h2"/></svg>Exam</button>
-<button class="tab" data-v="notes"><svg viewBox="0 0 24 24"><path d="M5 4.5h14M5 9.5h14M5 14.5h9M5 19.5h6"/></svg>Notes</button>
+<button class="tab" data-v="play"><svg viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/></svg>Play</button>
+<button class="tab" data-v="quiz"><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4v13H7z"/><path d="M10 12h5M10 15.5h5M10 8.5h2"/></svg>Test</button>
 </div></nav>
 
 <style>
@@ -143,6 +151,62 @@ ul.plain{padding-left:20px;margin:6px 0}ul.plain li{margin:6px 0}
 input[type=search]{font:inherit;font-size:16px;min-height:44px;width:100%;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
 </style>
 
+<style>
+.back{min-height:40px;width:44px;padding:0;font-size:20px}
+.betcard .rec{font-size:34px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.up{color:var(--ok)}.dn{color:var(--brick2)}
+.stakes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.stakes button{min-height:64px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.stakes button b{font-size:22px}.stakes button small{font-size:13px;opacity:.85}
+.stakes button[data-s="3"]{background:var(--brick);color:#fff}
+.mode.wide{width:100%;display:block}
+.mode.hot{border-color:var(--brick);box-shadow:inset 0 0 0 1px var(--brick)}
+.mode.hot b{color:var(--brick2)}
+.mult{font-weight:800;color:var(--brick2);font-size:18px}
+.opt.lo{min-height:50px}
+.blank{display:inline-block;min-width:3ch;border-bottom:3px solid var(--brick);color:var(--brick2)}
+.sortq{font-size:21px;margin:14px 0 18px}
+.terms{display:grid;gap:8px}
+.term{min-height:56px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);font-weight:700;font-size:17px;padding:8px 12px}
+.term.ok{background:var(--okbg);border-color:var(--ok)}.term.no{background:var(--nobg);border-color:var(--brick)}
+.match{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}
+.match>div{display:flex;flex-direction:column;gap:8px}
+.mt{border-radius:10px;border:1.5px solid var(--line);background:var(--panel);padding:8px 10px;text-align:left;font-size:14px;line-height:1.3;min-height:48px}
+.mt.t{font-weight:700}
+.mt.sel{border-color:var(--mi);box-shadow:inset 0 0 0 2px var(--mi)}
+.mt.ok{background:var(--okbg);border-color:var(--ok);opacity:.6}.mt.no{background:var(--nobg);border-color:var(--brick)}
+ol.steps{margin:8px 0;padding-left:22px}ol.steps li{margin:3px 0;font-variant-numeric:tabular-nums}
+.lbar{display:block;height:5px;border-radius:3px;background:var(--bg);margin-top:8px;overflow:hidden}.lbar i{display:block;height:100%;background:var(--brick)}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--brick2)}
+.lpanel{background:var(--panel);border-radius:14px;padding:18px 16px;margin:12px 0;min-height:240px}
+.lh{font-size:26px;margin:6px 0 10px}.lh3{font-size:20px;margin:0 0 10px}
+.lmeta{font-size:15px;color:var(--mute)}
+.qr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.qr div{background:var(--bg);border-radius:10px;padding:10px}
+.qr b{display:block;font-size:20px;color:var(--brick2)}.qr span{font-size:13px;color:var(--mute)}
+.lesson{font-size:16px;line-height:1.55}
+.lesson dl{margin:0}.lesson dt{font-weight:800;margin-top:12px}.lesson dt:first-child{margin-top:0}.lesson dd{margin:2px 0 0}
+.lesson table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0;display:block;overflow-x:auto}
+.lesson th,.lesson td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+.lesson th{font-size:13px;color:var(--mute)}
+.lesson ul,.lesson ol{padding-left:20px;margin:6px 0}.lesson li{margin:5px 0}
+.lesson .tag{font-size:11px;padding:1px 6px;margin-right:4px;vertical-align:1px}
+.lesson .mnemonic{background:var(--bg);border-radius:12px;padding:12px;margin:10px 0}
+.lesson .mnemonic-title{font-size:13px;color:var(--mute);font-weight:700}
+.lesson .mnemonic-letters{font-size:28px;font-weight:800;letter-spacing:.08em;color:var(--brick2)}
+.lesson .pitfall,.lesson .warning{border-left:5px solid var(--brick);background:var(--nobg);border-radius:10px;padding:10px 12px;margin:10px 0}
+.lesson .pitfall-title{font-weight:800}.lesson .pitfall p{margin:4px 0 0}
+.lesson .takeaway,.lesson .key,.lesson .mi-rule{border-left:5px solid var(--mi);background:var(--bg);border-radius:10px;padding:10px 12px;margin:10px 0}
+.lnav{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0}
+.trail{margin:8px 0}.trail div{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:4px 0}
+.result h2{color:var(--brick2)}
+.aud{padding:8px 0;border-bottom:1px solid var(--line)}.aud:last-child{border-bottom:0}.aud audio{width:100%;margin-top:6px}
+.nba{border-left:5px solid var(--mi)}.nba h2{font-size:22px;margin:4px 0 6px}
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.qgrid button{min-height:64px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);font-weight:700;text-align:left;padding:10px 12px;line-height:1.2}
+.qgrid small{display:block;font-weight:500;color:var(--mute);font-size:13px;margin-top:2px}
+label select{margin-top:4px}
+</style>
 <script>
 {
 const EXAM = new Date('2026-12-28T10:00:00-05:00').getTime();
@@ -154,9 +218,10 @@ const L = 'ABCD';
 
 /* ---------- state ---------- */
 const KEY = 'psi-trainer-v1';
-const blank = () => ({ v: 1, cards: {}, q: {}, plan: {}, check: {}, sims: [], exam: null, hold: true, upd: 0 });
+const blank = () => ({ v: 1, cards: {}, q: {}, plan: {}, check: {}, sims: [], exam: null, hold: true, upd: 0, bets: [], les: {}, games: {} });
 let S = blank();
 try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = Object.assign(blank(), x); } catch (e) {}
+if (!S.games) S.games = {}; if (!S.les) S.les = {}; if (!S.bets) S.bets = [];
 let dbDoc = null, writing = false, dirty = false, wt = null;
 function save() {
   S.upd = Date.now();
@@ -215,39 +280,43 @@ function record(q, ok) {
 
 /* ---------- plan ---------- */
 const P = [
-  ['2026-12-26T19:30', '2026-12-26T21:30', 'Michigan numbers sprint', 'Cards → Michigan numbers until every card is Good. Then Quiz → Michigan traps.', 'cards:minum'],
-  ['2026-12-26T21:30', '2026-12-26T22:45', 'Find your weak spots', 'Three Quick 10 rounds, then the national trap drill. Your weakest topics show on this tab.', 'quiz:quick'],
-  ['2026-12-26T22:45', '2026-12-26T23:30', 'Review misses, then sleep', 'Redo only what you missed tonight. Sleep is when today\u2019s studying gets stored, so don\u2019t skip it.', 'quiz:missed'],
-  ['2026-12-27T08:00', '2026-12-27T09:00', 'Morning recall', 'Due cards first (spaced review of last night), then a Michigan drill.', 'cards:due'],
-  ['2026-12-27T09:00', '2026-12-27T12:00', 'Fix the weak topics', 'Read the PDF sections for your 3 weakest topics, then drill each one. Contracts, agency and practice are 44% of the national portion.', 'quiz:weak'],
-  ['2026-12-27T12:00', '2026-12-27T13:00', 'Lunch + exam setup', 'Get a USB webcam with a mic if you don\u2019t have one. Run the PSI System Check and the Secure Browser tutorial in Chrome.', 'today:setup'],
+  ['2026-12-26T20:00', '2026-12-26T21:45', 'Michigan numbers sprint', 'Play \u2192 Number blitz on Michigan until all are locked in, then Look-alikes \u2192 Federal FHA or Michigan ELCRA.', 'play:blitz'],
+  ['2026-12-26T21:45', '2026-12-26T22:45', 'Find your blind spots', 'Two 10-pick slates in Lock it in. Bet honestly: the calibration shows where you\u2019re confidently wrong.', 'play:bet'],
+  ['2026-12-26T22:45', '2026-12-26T23:30', 'Bad beats, then sleep', 'Clear your bad beats and missed questions. Sleep is when today\u2019s studying gets stored, so don\u2019t skip it.', 'quiz:missed'],
+  ['2026-12-27T08:00', '2026-12-27T09:00', 'Morning recall', 'Due cards first, then a Lightning round and a bad-beats slate.', 'cards:due'],
+  ['2026-12-27T09:00', '2026-12-27T12:00', 'Learn and drill your weak topics', 'Learn \u2192 the lessons for your 3 weakest topics (Today shows them), then drill each. Contracts, agency and practice are 47% of the national portion.', 'learn:'],
+  ['2026-12-27T12:00', '2026-12-27T13:00', 'Lunch, webcam, system check', 'Get a USB webcam with a mic if your computer has none. Run the PSI System Check and the Secure Browser tutorial in Chrome. Listen to an audio lesson on the way.', 'today:setup'],
   ['2026-12-27T13:00', '2026-12-27T16:00', 'Full timed simulation', '115 questions, 3 hours, real rules: no paper, no phone, no breaks.', 'exam'],
-  ['2026-12-27T16:15', '2026-12-27T17:30', 'Review every miss', 'Missed questions, then the math drill without paper.', 'quiz:missed'],
-  ['2026-12-27T19:00', '2026-12-27T20:30', 'Evening consolidation', 'Due cards, Michigan numbers, traps. Then set up your desk and room for tomorrow.', 'cards:due'],
+  ['2026-12-27T16:15', '2026-12-27T17:30', 'Review every miss', 'Missed questions with explanations, then 20 minutes of Math gym.', 'quiz:missed'],
+  ['2026-12-27T19:00', '2026-12-27T20:30', 'Evening consolidation', 'Due cards, Number blitz, Look-alikes, one slate. Then set up your desk and room for tomorrow.', 'cards:due'],
   ['2026-12-27T20:30', '2026-12-27T22:00', 'Stop studying', 'Nothing new. Lay out your ID. Lights out by 10 for a full night.', ''],
-  ['2026-12-28T07:30', '2026-12-28T08:45', 'Warm-up only', 'Michigan numbers and traps cards. Nothing new. Eat, and drink water early.', 'cards:minum'],
-  ['2026-12-28T08:45', '2026-12-28T09:30', 'Lockdown', 'Close every app (including Claude), phone out of the room, clear the desk, restroom.', 'today:setup'],
+  ['2026-12-28T07:30', '2026-12-28T08:45', 'Warm-up only', 'Number blitz and Michigan cards. Nothing new. Eat, and drink water early.', 'play:blitz'],
+  ['2026-12-28T08:45', '2026-12-28T09:30', 'Lockdown', 'Close every app, phone out of the room, clear the desk, restroom.', 'today:setup'],
   ['2026-12-28T09:30', '2026-12-28T10:00', 'Launch the exam', 'Open it in Chrome. Launch opens 30 minutes early; starting more than 15 minutes late forfeits the fee.', ''],
 ].map(([a, b, t, d, go], i) => ({ i, a: new Date(a + ':00-05:00').getTime(), b: new Date(b + ':00-05:00').getTime(), t, d, go }));
-const SETUP = ['Webcam and microphone plugged in and working', 'PSI System Check passed in Chrome (syscheck.bridge.psiexams.com)', 'Secure Browser tutorial run from My Tests', 'Desk cleared: no paper, pens, notes, food, drinks or watch', 'Valid government photo ID with signature ready', 'Phone and smartwatch out of the room', 'Every other app closed, including Claude', 'Speakers on; no headset or earbuds', 'Restroom right before (no breaks for 3 hours)'];
+const SETUP = ['Webcam and microphone plugged in and working', 'PSI System Check passed in Chrome (syscheck.bridge.psiexams.com)', 'Secure Browser tutorial run from My Tests', 'Desk cleared: no paper, pens, notes, food, drinks or watch', 'Valid government photo ID with signature ready', 'Phone and smartwatch out of the room', 'Every other app closed', 'Speakers on; no headset or earbuds', 'Restroom right before (no breaks for 3 hours)'];
 const fmtT = t => new Date(t).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/Detroit' });
 
 /* ---------- router ---------- */
 let view = 'today', session = null, exT = null;
-const VIEWS = ['today', 'cards', 'quiz', 'exam', 'notes'];
+const VIEWS = ['today', 'learn', 'cards', 'play', 'quiz', 'exam', 'notes'];
+const TABOF = { today: 'today', learn: 'learn', notes: 'learn', cards: 'cards', play: 'play', quiz: 'quiz', exam: 'quiz' };
 function go(v, arg) {
   view = VIEWS.includes(v) ? v : 'today';
   if (location.hash.slice(1) !== view) history.replaceState(null, '', '#' + view);
-  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.v === view ? 'page' : 'false'));
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.v === TABOF[view] ? 'page' : 'false'));
   if (view !== 'exam') clearInterval(exT);
+  stopAll(); listening = false;
   window.scrollTo(0, 0);
-  ({ today, cards, quiz, exam, notes })[view](arg);
+  ({ today, learn, cards, play, quiz, exam, notes })[view](arg);
 }
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { session = null; go(b.dataset.v); }));
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== view) go(h); });
 function act(code) {
   const [v, m] = code.split(':');
   if (v === 'cards') { session = null; go('cards', m); }
+  else if (v === 'play') go('play', m);
+  else if (v === 'learn') go('learn', m || undefined);
   else if (v === 'quiz') { session = null; startQuiz(m); }
   else if (v === 'exam') go('exam');
   else if (v === 'today') { go('today'); setTimeout(() => $('#setup')?.scrollIntoView({ behavior: 'smooth' }), 50); }
@@ -275,6 +344,7 @@ function today() {
   const weak = Object.keys(SECS).map(k => { const s = est.st[k]; const n = s.r + s.w; return { k, n, acc: n ? s.r / n : null }; })
     .sort((a, b) => (a.acc ?? .55) - (b.acc ?? .55) || SECS[b.k][2] - SECS[a.k][2]);
   const showEst = est.ans >= 20;
+  const nb = nextBest(est, due);
   $('#view').innerHTML = `
   <section class="hero">
     <div class="small" style="font-weight:700;opacity:.9">MI real estate salesperson · Mon Dec 28, 10:00 AM ET · online proctored</div>
@@ -286,6 +356,13 @@ function today() {
     <h2>${esc(cur.t)}</h2><p style="margin:0 0 12px">${esc(cur.d)}</p>
     ${cur.go ? `<button class="btn" data-go="${cur.go}">Start this block</button>` : ''}
   </div>` : `<div class="panel now"><h2>You're done studying</h2><p style="margin:6px 0 0">Breathe, read each question twice, and trust the work.</p></div>`}
+  <div class="panel nba"><div class="when" style="color:var(--mi)">Best next move</div><h2>${esc(nb[0])}</h2><p style="margin:0 0 12px">${esc(nb[1])}</p><button class="btn" id="nbgo">Do it</button></div>
+  <div class="qgrid">
+    <button data-q="play:bet">Lock it in<small>Bet on your answers</small></button>
+    <button data-q="play:blitz">Number blitz<small>Michigan numbers</small></button>
+    <button data-q="learn:">Lessons<small>Learn, then check</small></button>
+    <button data-q="play:listen">Listen<small>Hands-free audio</small></button>
+  </div>
   <div class="panel">
     <div class="row"><h3 class="grow">Readiness estimate</h3><span class="mute small">${est.ans} answers</span></div>
     ${showEst ? `<div class="row" style="margin-top:8px;align-items:baseline"><span style="font-size:40px;font-weight:800">${est.score}</span><span class="mute">/ 115 projected · pass line 80</span></div>
@@ -311,9 +388,22 @@ function today() {
   </div>`;
   tick();
   $('#view').querySelectorAll('[data-go]').forEach(b => b.onclick = () => act(b.dataset.go));
+  $('#view').querySelectorAll('[data-q]').forEach(b => b.onclick = () => act(b.dataset.q));
+  $('#nbgo').onclick = nb[2];
   $('#view').querySelectorAll('[data-topic]').forEach(b => b.onclick = () => { session = null; startQuiz('topic', b.dataset.topic); });
   $('#view').querySelectorAll('[data-ck]').forEach(c => c.onchange = () => { S.check[c.dataset.ck] = c.checked; c.closest('.check').classList.toggle('done', c.checked); save(); });
   $('#view').querySelectorAll('[data-pl]').forEach(c => c.onchange = () => { S.plan[c.dataset.pl] = c.checked; c.closest('.check').classList.toggle('done', c.checked); save(); });
+}
+
+function nextBest(est, due) {
+  const bb = badBeats().length, st = est.st;
+  if (est.ans < 10) return ['Get your baseline', 'Play one 10-pick slate in Lock it in. It shows what you know and how sure you really are.', () => go('play', 'bet')];
+  if (bb >= 3) return [`Beat your ${bb} bad beats`, 'Questions you bet big on and missed. Confident misses are the costliest kind on exam day.', () => { go('play'); startBet(true); }];
+  if (due >= 15) return [`${due} cards are due`, 'Review them now, before they fade. Spaced review is the fastest way to make facts stick.', () => act('cards:due')];
+  const weak = Object.keys(SECS).map(k => ({ k, n: st[k].r + st[k].w, a: (st[k].r + 1.5) / (st[k].r + st[k].w + 3) })).filter(w => w.n >= 4).sort((a, b) => a.a - b.a)[0];
+  if (weak && weak.a < .72) { const done = S.les[weak.k] && S.les[weak.k].done; return done ? [`Drill: ${SECS[weak.k][0]}`, `You\u2019re at ${Math.round(weak.a * 100)}% here. Twelve focused questions.`, () => startQuiz('topic', weak.k)] : [`Learn: ${SECS[weak.k][0]}`, `Your weakest topic so far. Take the short lesson, then drill it.`, () => go('learn', 'les:' + weak.k)]; }
+  if (Object.keys(S.games.nb || {}).length < 25) return ['Lock in the Michigan numbers', 'Redemption periods, deposits, deadlines. Number blitz repeats each miss until you own it.', () => go('play', 'blitz')];
+  return ['Bet a fresh slate', 'Ten mixed questions with stakes. Keep your locks above 90%.', () => go('play', 'bet')];
 }
 
 /* ================= CARDS ================= */
@@ -398,6 +488,9 @@ const MODES = [
   ['weak', 'Weakest topic', 'Ten questions from the topic you miss most.'],
   ['missed', 'Missed questions', 'Everything you got wrong last time you saw it.'],
   ['math', 'Math without paper', 'The exam gives you no scratch paper. Practice in your head.'],
+  ['scen', 'Real-world scenarios', 'You\u2019re the agent: situations, not definitions.'],
+  ['bb', 'Bad beats', 'Questions you bet big on in Lock it in and missed.'],
+  ['except', 'EXCEPT and NOT', 'The reversed questions that trip fast readers.'],
 ];
 function eligible() { return QS.filter(q => !(S.hold && q.src === 'exam' && !S.sims.length)); }
 function pick(pool, n) {
@@ -423,9 +516,12 @@ function startQuiz(mode, topic) {
   else if (mode === 'missed') { list = shuffle(QS.filter(q => S.q[q.id] && !S.q[q.id].ok)); title = 'Missed questions'; }
   else if (mode === 'math') { list = shuffle(QS.filter(q => q.sec == 9 || /\$\d|\d%|mills|acre|sq ft/i.test(q.s)).filter(q => q.src !== 'exam' || !S.hold || S.sims.length)).slice(0, 10); title = 'Math without paper'; }
   else if (mode === 'review') { list = topic; title = 'Review your misses'; }
+  else if (mode === 'scen') { list = pick(el.filter(q => q.ty === 'scenario' || (!q.ty && q.s.length > 160)), 12); title = 'Real-world scenarios'; }
+  else if (mode === 'bb') { list = shuffle(badBeats()); title = 'Bad beats'; }
+  else if (mode === 'except') { list = pick(el.filter(q => /\b(EXCEPT|NOT)\b/.test(q.s)), 10); title = 'EXCEPT and NOT'; }
   view = 'quiz'; history.replaceState(null, '', '#quiz');
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.v === 'quiz' ? 'page' : 'false'));
-  if (!list.length) { session = null; quiz(mode === 'missed' ? 'Nothing missed yet. Run a Quick 10 first.' : 'No questions in that set yet.'); return; }
+  if (!list.length) { session = null; quiz(mode === 'missed' ? 'Nothing missed yet. Run a Quick 10 first.' : mode === 'bb' ? 'No bad beats. Play Lock it in first.' : 'No questions in that set yet.'); return; }
   session = { kind: 'quiz', title, list, i: 0, picked: null, right: 0, miss: [] };
   drawQ();
 }
@@ -433,8 +529,10 @@ function quiz(msg) {
   if (session && session.kind === 'quiz') return drawQ();
   $('#view').innerHTML = `
   ${msg ? `<p class="warn" style="margin-top:12px">${esc(msg)}</p>` : ''}
-  <h2 style="margin:16px 0 4px;font-size:26px">Quiz yourself</h2>
-  <p class="mute" style="margin:0 0 12px">Every answer shows why it's right, and on trap drills, exactly why each wrong answer is built to tempt you.</p>
+  <h2 style="margin:16px 0 4px;font-size:26px">Test yourself</h2>
+  <p class="mute" style="margin:0 0 12px">Every answer shows why it's right and why each wrong answer is built to tempt you.</p>
+  <button class="mode wide hot" id="toexam"><b>Practice exam</b><span>115 questions in 3 hours, PSI rules, with a score report by topic. ${S.sims.length ? 'Last: ' + S.sims[S.sims.length - 1].score + '/' + S.sims[S.sims.length - 1].n : 'Not taken yet.'}</span></button>
+  <div style="height:10px"></div>
   <div class="modes">${MODES.map(m => `<button class="mode" data-m="${m[0]}"><b>${m[1]}</b><span>${m[2]}</span></button>`).join('')}</div>
   <div class="panel"><label for="tsel"><b>Drill one topic</b></label>
   <div class="row" style="margin-top:8px"><select id="tsel" class="grow">${Object.keys(SECS).map(k => `<option value="${k}">${SECS[k][1] === 'MI' ? 'Michigan · ' : ''}${esc(SECS[k][0])}</option>`).join('')}</select><button class="btn" id="tgo">Go</button></div></div>
@@ -442,6 +540,7 @@ function quiz(msg) {
   <p class="mute small" style="margin:6px 0 0">Keeps the simulation honest. They join the quizzes automatically after you take it.</p></div>`;
   $('#view').querySelectorAll('[data-m]').forEach(b => b.onclick = () => startQuiz(b.dataset.m));
   $('#tgo').onclick = () => startQuiz('topic', $('#tsel').value);
+  $('#toexam').onclick = () => go('exam');
   $('#hold').onchange = e => { S.hold = e.target.checked; save(); };
 }
 function drawQ() {
@@ -518,7 +617,7 @@ function exam() {
   if (S.exam) return drawExam();
   const last = S.sims[S.sims.length - 1];
   $('#view').innerHTML = `
-  <h2 style="margin:16px 0 4px;font-size:26px">Practice exam</h2>
+  ${backBar('Practice exam', 'quiz')}
   <p class="mute" style="margin:0 0 12px">Run it like the real thing: one sitting, no paper, no phone, no breaks. Answers stay hidden until you submit.</p>
   ${last ? `<div class="panel"><b>Last result:</b> ${last.score}/${last.n} (${Math.round(last.score / last.n * 100)}%) · ${new Date(last.ts).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</div>` : ''}
   <div class="modes">
@@ -527,6 +626,7 @@ function exam() {
     <button class="mode" data-k="half"><b>Half exam</b><span>58 questions in blueprint proportions. 90 minutes.</span></button>
   </div>
   <div class="panel small"><b>Real exam rules, online proctored:</b> 180 minutes, 115 scored questions plus up to 10 unscored, 80 correct to pass. No scratch paper or handheld calculator, no breaks, eyes on screen, don't read aloud.</div>`;
+  wireBack();
   $('#view').querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
     const ids = buildExam(b.dataset.k);
     S.exam = { kind: b.dataset.k, ids, ans: {}, fl: {}, i: 0, start: Date.now(), dur: (b.dataset.k === 'half' ? 90 : 180) * M };
@@ -596,7 +696,12 @@ function showResult(r) {
   <div class="panel" style="text-align:center;margin-top:16px">
     <div class="mute">${r.kind === 'A' ? 'Practice Exam A' : r.kind === 'half' ? 'Half exam' : 'Fresh mix'} · ${r.mins} min</div>
     <div class="score ${pass ? 'pass' : 'fail'}">${r.score}/${r.n}</div>
-    <p style="margin:6px 0 0"><b>${pass ? 'Passing' : 'Below the pass line'}</b> (need ${need}, 70%). National ${r.nat}/${r.natN} · Michigan ${r.mi}/${r.miN}</p>
+    <p style="margin:6px 0 0"><b>${pass ? 'Passing' : 'Below the pass line'}</b> (need ${need}, 70%).</p>
+  </div>
+  <div class="panel"><h3>Score report, PSI style</h3>
+    <p class="mute small" style="margin:4px 0 8px">PSI shows only PASS when you pass, and these percentages only when you don\u2019t. One combined score decides it.</p>
+    <div class="kv"><b>National portion</b><span>${r.nat}/${r.natN} \u00b7 ${Math.round(r.nat / Math.max(1, r.natN) * 100)}%</span></div>
+    <div class="kv"><b>Michigan portion</b><span>${r.mi}/${r.miN} \u00b7 ${Math.round(r.mi / Math.max(1, r.miN) * 100)}%</span></div>
   </div>
   <div class="panel"><h3>By topic, weakest first</h3>
   ${Object.keys(r.bySec).sort((a, b) => r.bySec[a][0] / r.bySec[a][1] - r.bySec[b][0] / r.bySec[b][1]).map(k => { const [c, n] = r.bySec[k], p = Math.round(c / n * 100); return `<div class="sec"><div><span class="tag ${SECS[k][1] === 'MI' ? 'mi' : ''}">${SECS[k][1]}</span> ${esc(SECS[k][0])}<div class="sbar"><i style="width:${p}%"></i></div></div><span class="small">${c}/${n}</span><button class="btn2" data-topic="${k}">Drill</button></div>`; }).join('')}</div>
@@ -630,12 +735,12 @@ const DAY = [
   'Monday Dec 28, 10:00 AM Eastern. MI Real Estate Salesperson, online proctored, 180 minutes.',
   '115 scored questions plus up to 10 unscored. 80 correct passes (70%), one combined score.',
   'Launch in Chrome up to 30 minutes early. Starting more than 15 minutes late forfeits the $79 fee.',
-  'Required: Windows 11 (you have it), Chrome, webcam, microphone, speakers, 3 Mbps internet.',
+  'Required: a Windows or Mac computer, Chrome, webcam, microphone, speakers, 3 Mbps internet.',
   'Run the PSI System Check (syscheck.bridge.psiexams.com) and the Secure Browser tutorial from My Tests before Monday.',
   'Not allowed: scratch paper, pens, handheld calculator, phone, any watch, headset or earbuds, notes, food, drink, gum, hats, bulky jackets or sweaters.',
   'No breaks for the full 3 hours. Stay in camera view, hands on the desk, eyes on the screen. Don\u2019t read questions aloud or mouth the words.',
   'ID: valid, unexpired government photo ID with your signature, matching your registered name. Your driver\u2019s license works.',
-  'Close every other program first (including Claude), or the Secure Browser may flag it.',
+  'Close every other program first, or the Secure Browser may flag it.',
   'PSI technical support on test day: 833-256-1425.',
 ];
 let ntab = 'mi', nq = '';
@@ -649,12 +754,826 @@ function notes(arg) {
   if (ntab === 'mn') body = CS.filter(c => c.t === 'mnemonic' && match(c)).map(c => `<div class="kv"><b>${esc(c.f)}</b><span>${esc(c.b)}</span></div>`).join('');
   if (ntab === 'traps') body = CS.filter(c => c.t === 'trap' && match(c)).map(c => `<div class="kv"><b>${esc(c.f.replace(/^Trap: /, ''))}</b><span>${esc(c.b)}</span></div>`).join('');
   if (ntab === 'day') body = `<ul class="plain">${DAY.map(d => `<li>${esc(d)}</li>`).join('')}</ul>`;
-  $('#view').innerHTML = `
+  $('#view').innerHTML = `${backBar('Quick reference', 'learn')}
   <div class="row" style="margin-top:12px">${T.map(t => `<button class="chip" data-n="${t[0]}" aria-pressed="${t[0] === ntab}">${t[1]}</button>`).join('')}</div>
   ${ntab !== 'day' ? `<div style="margin-top:12px"><input type="search" id="nq" placeholder="Search notes" value="${esc(nq)}" aria-label="Search notes"></div>` : ''}
   <div class="panel">${body || '<p class="mute">No matches.</p>'}</div>`;
   $('#view').querySelectorAll('[data-n]').forEach(b => b.onclick = () => notes(b.dataset.n));
+  wireBack();
   const inp = $('#nq'); if (inp) inp.oninput = () => { nq = inp.value.toLowerCase().trim(); const pos = inp.selectionStart; notes(); const n2 = $('#nq'); n2.focus(); n2.setSelectionRange(pos, pos); };
+}
+
+/* ================= PLAY DATA ================= */
+/* [prompt with ___, answer, [3 distractors], portion, section, why] */
+const NUMS = [
+  ['Michigan pass line on the combined exam: ___ correct', '80 of 115', ['75 of 115', '85 of 115', '56 national and 25 Michigan, separately'], 'MI', 10, 'One combined score. There is no separate cut score for each portion.'],
+  ['Earnest money goes into the broker\u2019s trust account within ___ of acceptance', '2 banking days', ['24 hours', '3 business days', '5 banking days'], 'MI', 10, 'Michigan rule: deposit within 2 banking days after the offer is accepted.'],
+  ['Seller Disclosure Statement delivered late in person: buyer may terminate within ___', '72 hours', ['48 hours', '5 days', '120 hours'], 'MI', 12, 'MCL 565.954: 72 hours after in-person delivery, 120 hours after registered mail.'],
+  ['Seller Disclosure Statement delivered late by registered mail: buyer may terminate within ___', '120 hours', ['72 hours', '96 hours', '10 days'], 'MI', 12, 'Mail adds time: 120 hours after delivery by registered mail.'],
+  ['A condo buyer may withdraw without penalty within ___ after getting the condo documents', '9 business days', ['3 business days', '10 calendar days', '30 days'], 'MI', 14, 'Michigan Condominium Act: 9 business days after receiving the required documents.'],
+  ['Michigan transfer tax, state plus county, per $1,000 of price', '$8.60', ['$7.50', '$1.10', '$8.00'], 'MI', 14, 'State $7.50 plus county $1.10. The seller pays by default.'],
+  ['The Principal Residence Exemption removes up to ___ of school operating tax', '18 mills', ['6 mills', '24 mills', '12 mills'], 'MI', 14, 'Savings = taxable value \u00d7 0.018 at the full 18 mills.'],
+  ['State equalized value (SEV) is ___ of true cash value', '50%', ['100%', '33\u2153%', '66\u2154%'], 'MI', 14, 'SEV is half of market value. Taxes run on taxable value, which can be lower.'],
+  ['After a sale, taxable value uncaps to SEV ___', 'the year after the transfer', ['the year of the transfer', 'three years after the transfer', 'at the next 5-year reassessment'], 'MI', 14, 'Proposal A: the cap comes off the year after a transfer of ownership.'],
+  ['Without a transfer, taxable value can rise each year by the lesser of inflation or ___', '5%', ['3%', '10%', '2%'], 'MI', 14, 'Proposal A caps yearly growth at the lower of CPI or 5%.'],
+  ['Foreclosure by advertisement, residential, more than 66\u2154% of the debt still owed: redemption is ___', '6 months', ['1 year', '30 days', '90 days'], 'MI', 13, 'Owing most of the loan means the shorter window.'],
+  ['Foreclosure redemption when 66\u2154% or less is owed, or the land is agricultural: ___', '1 year', ['6 months', '2 years', '18 months'], 'MI', 13, 'Paid down more than a third: the longer period.'],
+  ['Foreclosure redemption for abandoned property: ___', '1 month (30 days)', ['6 months', '10 days', '90 days'], 'MI', 13, 'Abandoned property gets the shortest window.'],
+  ['Land contract forfeiture, less than 50% of the price paid: writ held back ___', '90 days', ['6 months', '30 days', '1 year'], 'MI', 13, 'MCL 600.5744: 90 days under half paid.'],
+  ['Land contract forfeiture, 50% or more of the price paid: writ held back ___', '6 months', ['90 days', '1 year', '60 days'], 'MI', 13, 'More equity, more time.'],
+  ['Maximum security deposit in Michigan: ___', '1.5 months\u2019 rent', ['1 month\u2019s rent', '2 months\u2019 rent', '3 months\u2019 rent'], 'MI', 13, 'Michigan\u2019s security deposit law caps it at one and a half months.'],
+  ['Landlord returns the deposit or mails an itemized damage list within ___ of move-out', '30 days', ['14 days', '45 days', '60 days'], 'MI', 13, 'Thirty days, if the tenant gave a forwarding address.'],
+  ['Tenant gives a written forwarding address within ___ of moving out', '4 days', ['7 days', '10 days', '30 days'], 'MI', 13, 'Miss it and the landlord no longer owes the itemized notice.'],
+  ['Tenant answers the landlord\u2019s damage list within ___ or loses the disputed amount', '7 days', ['4 days', '14 days', '30 days'], 'MI', 13, 'Seven days to respond in writing.'],
+  ['Landlord tells the tenant where the deposit is held within ___ of move-in', '14 days', ['7 days', '30 days', 'at lease signing'], 'MI', 13, 'Notice of the bank or surety bond within 14 days of possession.'],
+  ['Illegal lockout or utility shutoff: tenant recovers ___', 'actual damages or $200 per occurrence, whichever is more', ['treble damages every time', 'a flat $500', 'double the security deposit'], 'MI', 13, 'MCL 600.2918(2). Treble damages are only for forcible ejection.'],
+  ['Nonpayment of rent: the Michigan demand for possession gives ___', '7 days', ['3 days', '14 days', '30 days'], 'MI', 13, 'A 7-day demand, then summary proceedings.'],
+  ['Maximum fine for a licensing violation in Michigan: ___', '$10,000', ['$1,000', '$5,000', '$25,000'], 'MI', 10, 'Occupational Code penalties go up to $10,000.'],
+  ['Michigan adverse possession period: ___', '15 years', ['10 years', '20 years', '7 years'], 'MI', 14, 'Open, continuous, exclusive, adverse, notorious for 15 years.'],
+  ['Salesperson pre-license education: ___', '40 hours, including 4 in civil rights', ['60 hours, including 2 in civil rights', '90 hours', '40 hours, no civil rights part'], 'MI', 10, 'Forty hours total, 4 of them civil rights and fair housing.'],
+  ['Continuing education per 3-year license cycle: ___', '18 hours', ['24 hours', '12 hours', '30 hours'], 'MI', 10, 'With at least 2 hours of laws and rules and 1 hour of fair housing each year.'],
+  ['Fair housing CE required each year: ___', '1 hour', ['2 hours', '3 hours', 'none'], 'MI', 10, 'One hour of fair housing every year of the cycle.'],
+  ['ELCRA\u2019s owner-occupied exemption covers buildings of ___ units or fewer', '2', ['4', '3', '6'], 'MI', 11, 'MCL 37.2503. The federal Mrs. Murphy exemption goes up to 4. Classic trap.'],
+  ['Michigan senior-housing exemption (age and familial status) starts at age ___', '50', ['55', '62', '65'], 'MI', 11, 'ELCRA: housing for people 50 or older. Federal: 55+ (80% rule) or 62+.'],
+  ['Source-of-income protection applies to landlords with ___ or more units', '5', ['2', '4', '10'], 'MI', 11, '2024 PA 180, in effect since April 2, 2025.'],
+  ['Protected classes in Michigan ELCRA housing law: ___', '10', ['7', '12', '14'], 'MI', 11, 'Religion, race, color, national origin, age, sex, sexual orientation, gender identity or expression, familial status, marital status. Disability is under the PWDCRA.'],
+  ['Federal lead-paint disclosure covers housing built before ___', '1978', ['1980', '1970', '1986'], 'N', 3, 'Title X. Pre-1978 housing.'],
+  ['Buyer\u2019s lead-paint inspection opportunity: ___', '10 days', ['7 days', '14 days', '30 days'], 'N', 3, 'Ten days unless both agree in writing to change or waive it.'],
+  ['Loan Estimate reaches the borrower within ___ of application', '3 business days', ['7 business days', '24 hours', '10 days'], 'N', 5, 'TRID: 3 business days after application.'],
+  ['Closing Disclosure must be received at least ___ before closing', '3 business days', ['7 days', '24 hours', '1 business day'], 'N', 5, 'TRID: 3 business days before consummation.'],
+  ['One acre = ___', '43,560 sq ft', ['5,280 sq ft', '4,840 sq ft', '640 sq ft'], 'N', 9, '4,840 is square YARDS per acre. 5,280 is feet in a mile.'],
+  ['One section = ___', '640 acres (1 square mile)', ['36 acres', '160 acres', '5,280 acres'], 'N', 9, 'A quarter section is 160 acres.'],
+  ['One township = ___', '36 sections (6 miles by 6 miles)', ['640 sections', '24 sections', '6 sections'], 'N', 1, 'Sections are numbered 1 to 36, snaking back and forth.'],
+  ['1031 exchange: identify the replacement property within ___', '45 days', ['30 days', '60 days', '180 days'], 'N', 7, '45 days to identify, 180 days to close.'],
+  ['1031 exchange: close on the replacement within ___', '180 days', ['45 days', '90 days', '1 year'], 'N', 7, '180 days (or the tax return due date, if earlier).'],
+  ['Home-sale gain exclusion, married filing jointly: up to ___', '$500,000', ['$250,000', '$1,000,000', '$125,000'], 'N', 7, '$250,000 single. Must own and live there 2 of the last 5 years.'],
+  ['PMI drops off automatically at ___ of original value', '78% loan-to-value', ['80% loan-to-value', '75% loan-to-value', '70% loan-to-value'], 'N', 5, 'Borrower may request removal at 80%; automatic at 78%.'],
+  ['55+ housing: at least ___ of occupied units need a resident 55 or older', '80%', ['50%', '100%', '66\u2154%'], 'N', 7, 'The 80% rule under the federal Housing for Older Persons Act.'],
+  ['Federal Mrs. Murphy exemption: owner-occupied buildings of ___ units or fewer', '4', ['2', '6', '3'], 'N', 7, 'Federal is 4. Michigan ELCRA is narrower at 2.'],
+  ['Residential rental buildings depreciate over ___', '27.5 years', ['39 years', '30 years', '15 years'], 'N', 8, 'Nonresidential uses 39 years. Land never depreciates.'],
+  ['Right to cancel a refinance of a principal residence (TILA): ___', '3 business days', ['7 days', '10 days', 'none'], 'N', 5, 'A purchase-money loan has no rescission right.'],
+  ['Familial status protects households with children under ___', '18', ['21', '16', '12'], 'N', 7, 'Also pregnant people and anyone getting custody of a child.'],
+  ['Statute of Frauds: leases longer than ___ must be in writing', '1 year', ['6 months', '2 years', '3 years'], 'N', 4, 'Plus every contract to sell real estate.'],
+];
+
+/* Confusable sets: terms, then [statement, index of right term, why] */
+const CONF = [
+  { k: 'void', t: 'Void, voidable, unenforceable', terms: ['Void', 'Voidable', 'Unenforceable'], p: 'N', sec: 4, items: [
+    ['A contract to sell land for an illegal purpose', 0, 'Illegal purpose means no contract at all, for anyone.'],
+    ['A purchase agreement signed by a 17-year-old', 1, 'The minor may back out; the adult is bound.'],
+    ['A seller signed only because of threats', 1, 'Duress makes it voidable by the injured party.'],
+    ['An oral agreement to sell a house', 2, 'Valid, but courts won\u2019t enforce it under the Statute of Frauds.'],
+    ['A buyer was lied to about a cracked foundation', 1, 'Fraud: the injured buyer chooses to rescind or go ahead.'],
+    ['Has no legal effect from the start', 0, 'Void means it never existed legally.'] ] },
+  { k: 'exec', t: 'Executed or executory', terms: ['Executed', 'Executory'], p: 'N', sec: 4, items: [
+    ['Signed purchase agreement waiting on loan approval', 1, 'Signed but not yet fully performed.'],
+    ['Closing done, deed delivered, seller paid', 0, 'Fully performed.'],
+    ['A land contract with 8 years of payments left', 1, 'Obligations still to be performed.'],
+    ['A lease that ended with everything paid', 0, 'Nothing left to do on either side.'] ] },
+  { k: 'nov', t: 'Assignment or novation', terms: ['Assignment', 'Novation'], p: 'N', sec: 4, items: [
+    ['The original buyer stays liable if the new buyer defaults', 0, 'Assignment transfers rights but not liability.'],
+    ['A new contract replaces the old one and releases the original party', 1, 'Novation substitutes and releases.'],
+    ['The lender agrees to release the seller when a buyer takes over the loan', 1, 'Release of the original party is the mark of novation.'],
+    ['A buyer transfers their purchase agreement rights to a relative', 0, 'Transferring rights is assignment.'] ] },
+  { k: 'steer', t: 'Steering, blockbusting, redlining', terms: ['Steering', 'Blockbusting', 'Redlining'], p: 'N', sec: 7, items: [
+    ['Showing a buyer homes only in neighborhoods that match their race', 0, 'Channeling buyers or renters by protected class.'],
+    ['Urging owners to sell because a protected group is moving in', 1, 'Panic selling, also called panic peddling.'],
+    ['A lender refusing loans in an area because of its racial makeup', 2, 'Redlining is a lending practice.'],
+    ['Telling a family with kids the complex \u201cwouldn\u2019t suit them\u201d and suggesting another', 0, 'Steering based on familial status.'],
+    ['Flyers predicting property values will drop because of new neighbors\u2019 religion', 1, 'Inducing sales by fear of a protected class.'] ] },
+  { k: 'water', t: 'Riparian or littoral', terms: ['Riparian', 'Littoral'], p: 'N', sec: 1, items: [
+    ['Land along a river or stream', 0, 'Rivers run: riparian.'],
+    ['Land along Lake Michigan', 1, 'Lakes lie: littoral.'],
+    ['Owners usually own to the center of a non-navigable stream', 0, 'A riparian rule.'],
+    ['Owners of land on a navigable lake own to the average high-water mark', 1, 'A littoral rule.'] ] },
+  { k: 'accr', t: 'Accretion, avulsion, erosion', terms: ['Accretion', 'Avulsion', 'Erosion'], p: 'N', sec: 1, items: [
+    ['Soil slowly builds up along a riverbank', 0, 'Gradual addition. The deposit is alluvion; the owner gains it.'],
+    ['A flood suddenly tears away part of the land', 1, 'Sudden loss. The owner may reclaim it.'],
+    ['Wind and water slowly wear the land away', 2, 'Gradual loss.'],
+    ['A storm moves a river channel overnight', 1, 'Sudden and violent: avulsion. Boundaries usually stay put.'] ] },
+  { k: 'gov', t: 'Police power, eminent domain, taxation, escheat', terms: ['Police power', 'Eminent domain', 'Taxation', 'Escheat'], p: 'N', sec: 1, items: [
+    ['A zoning ordinance limits a lot to single-family use, no payment owed', 0, 'Regulating for health, safety and welfare, without compensation.'],
+    ['The state takes a strip of land for a highway and pays fair value', 1, 'Taking for public use with just compensation (condemnation).'],
+    ['A man dies with no will and no heirs', 3, 'Property goes to the state.'],
+    ['Unpaid property taxes lead to a tax sale', 2, 'The power to tax, enforced by a lien.'],
+    ['Building codes require smoke detectors', 0, 'A police power rule.'] ] },
+  { k: 'clause', t: 'Mortgage clauses', terms: ['Acceleration', 'Alienation (due on sale)', 'Defeasance'], p: 'N', sec: 5, items: [
+    ['After default, the lender can call the whole balance due', 0, 'Acceleration speeds up the debt.'],
+    ['The loan comes due if the owner sells or transfers the property', 1, 'Alienation means transfer: it blocks assumptions.'],
+    ['When the loan is paid off, the lender must release the lien', 2, 'Defeasance defeats the lender\u2019s interest on payoff.'] ] },
+  { k: 'defect', t: 'Latent or patent', terms: ['Latent', 'Patent'], p: 'N', sec: 3, items: [
+    ['Mold hidden behind the drywall', 0, 'Hidden defect: must be disclosed if known.'],
+    ['A visibly cracked front window', 1, 'Obvious to the buyer on inspection.'],
+    ['A basement that floods every spring, now dry in August', 0, 'The buyer can\u2019t see it: latent.'],
+    ['Peeling paint on the porch', 1, 'Patent: plain to see.'] ] },
+  { k: 'dep', t: 'Kinds of depreciation', terms: ['Physical deterioration', 'Functional obsolescence', 'External obsolescence'], p: 'N', sec: 8, items: [
+    ['A leaking 25-year-old roof', 0, 'Wear and tear.'],
+    ['Five bedrooms and one bathroom', 1, 'Poor design inside the property.'],
+    ['A new highway brings noise next door', 2, 'Outside the property line, so always incurable.'],
+    ['An outdated floor plan buyers dislike', 1, 'A design problem.'],
+    ['A landfill opens down the road', 2, 'Economic or external: the owner can\u2019t fix it.'] ] },
+  { k: 'agent', t: 'Universal, general, special agent', terms: ['Universal', 'General', 'Special'], p: 'N', sec: 2, items: [
+    ['A listing agent hired to sell one house', 2, 'One specific task: special agent.'],
+    ['A property manager running an apartment complex', 1, 'A range of ongoing tasks in one area.'],
+    ['Someone with a broad power of attorney for all affairs', 0, 'Can act for the principal in everything.'],
+    ['A buyer\u2019s agent under a buyer agency agreement', 2, 'One task: find and buy a property.'] ] },
+  { k: 'cc', t: 'Client or customer', terms: ['Client', 'Customer'], p: 'N', sec: 2, items: [
+    ['Owed obedience, loyalty, disclosure, confidentiality, accounting and reasonable care', 0, 'Fiduciary duties (OLDCAR) go to the client.'],
+    ['Owed honesty, fair dealing and disclosure of known material defects', 1, 'The third party gets honesty, not advocacy.'],
+    ['The buyer when you represent only the seller', 1, 'Unrepresented third party.'],
+    ['The seller who signed your exclusive listing', 0, 'Your principal.'] ] },
+  { k: 'list', t: 'Listing types', terms: ['Exclusive right to sell', 'Exclusive agency', 'Open listing'], p: 'N', sec: 2, items: [
+    ['The broker is paid no matter who finds the buyer, even the owner', 0, 'Strongest protection for the broker.'],
+    ['One broker, but the owner owes nothing if the owner sells it', 1, 'Exclusive agency carves out the owner.'],
+    ['Many brokers; only the one who brings the buyer gets paid', 2, 'Open listing.'] ] },
+  { k: 'own', t: 'Forms of co-ownership', terms: ['Joint tenancy', 'Tenancy in common', 'Tenancy by the entirety'], p: 'N', sec: 1, items: [
+    ['Right of survivorship, created with time, title, interest and possession', 0, 'The four unities.'],
+    ['Unequal shares; each share passes to the owner\u2019s heirs', 1, 'No survivorship: tenancy in common.'],
+    ['Only a married couple; neither can sell their share alone', 2, 'Entirety adds the unity of marriage.'],
+    ['The default when the deed doesn\u2019t say how two unmarried people hold title', 1, 'Tenancy in common is the default.'] ] },
+  { k: 'ease', t: 'Easement appurtenant or in gross', terms: ['Appurtenant', 'In gross'], p: 'N', sec: 1, items: [
+    ['A driveway across a neighbor\u2019s lot that serves your parcel', 0, 'Dominant and servient estates; runs with the land.'],
+    ['A utility company\u2019s power-line easement', 1, 'Benefits a person or company, not a parcel.'],
+    ['Transfers automatically when the benefited lot is sold', 0, 'Appurtenant easements run with the land.'] ] },
+  { k: 'lien', t: 'Specific or general lien', terms: ['Specific lien', 'General lien'], p: 'N', sec: 5, items: [
+    ['A mortgage', 0, 'Attaches to one property.'],
+    ['A court judgment against the owner', 1, 'Attaches to all of the debtor\u2019s property in the county.'],
+    ['A mechanic\u2019s (construction) lien', 0, 'Only the property that was improved.'],
+    ['A federal tax lien for unpaid income tax', 1, 'Reaches everything the taxpayer owns.'],
+    ['Property tax lien', 0, 'Specific to that parcel, and first in priority.'] ] },
+  { k: 'notice', t: 'Actual or constructive notice', terms: ['Actual notice', 'Constructive notice'], p: 'N', sec: 6, items: [
+    ['A deed recorded at the register of deeds', 1, 'The law presumes everyone knows what is recorded.'],
+    ['The buyer sees a tenant living in the house', 0, 'Knowledge the buyer actually has.'],
+    ['A buyer is told about an unrecorded easement', 0, 'Directly informed.'],
+    ['Visible possession anyone could discover by inspecting', 1, 'What a diligent inspection would reveal is also constructive notice.'] ] },
+  { k: 'lease', t: 'Lease types', terms: ['Gross lease', 'Net (NNN) lease', 'Percentage lease'], p: 'N', sec: 7, items: [
+    ['Tenant pays fixed rent; the landlord pays taxes, insurance and upkeep', 0, 'Typical apartment lease.'],
+    ['Tenant pays rent plus taxes, insurance and maintenance', 1, 'Triple net.'],
+    ['A store pays base rent plus a share of its sales', 2, 'Common in shopping centers.'] ] },
+  { k: 'party', t: 'Who is who', terms: ['Mortgagor', 'Mortgagee'], p: 'N', sec: 5, items: [
+    ['The borrower who gives the mortgage', 0, 'The -or gives the mortgage.'],
+    ['The lender who receives the mortgage', 1, 'The -ee receives it.'],
+    ['Signs the mortgage and the note', 0, 'The borrower pledges the property.'] ] },
+  { k: 'puff', t: 'Puffing or misrepresentation', terms: ['Puffing', 'Misrepresentation'], p: 'N', sec: 2, items: [
+    ['\u201cThis house has the best sunset view in town\u201d', 0, 'Opinion and exaggeration, not a statement of fact.'],
+    ['\u201cThe roof is brand new\u201d when it is 20 years old', 1, 'A false statement of fact.'],
+    ['\u201cThe basement has never leaked\u201d when the agent knows it does', 1, 'Known false fact: fraud.'],
+    ['\u201cIt\u2019s a charming, sunny kitchen\u201d', 0, 'Subjective sales talk.'] ] },
+  { k: 'fhmi', t: 'Federal FHA or Michigan ELCRA', terms: ['Federal only', 'Michigan ELCRA only', 'Both'], p: 'MI', sec: 11, items: [
+    ['Marital status', 1, 'Michigan adds marital status; federal law doesn\u2019t list it.'],
+    ['Age', 1, 'Age is a Michigan class, not a federal one.'],
+    ['Familial status', 2, 'Protected by both.'],
+    ['Disability', 0, 'Federal FHA covers it; in Michigan it\u2019s under the PWDCRA, not ELCRA.'],
+    ['Race', 2, 'Both, plus the 1866 Act with no exceptions.'],
+    ['Exempts an owner-occupied 4-unit building', 0, 'Federal Mrs. Murphy goes to 4; Michigan only to 2.'],
+    ['Source of income, for landlords with 5 or more units', 1, 'Added to ELCRA in 2025.'] ] },
+  { k: 'redeem', t: 'Michigan: forfeiture or foreclosure', terms: ['Land contract forfeiture', 'Mortgage foreclosure'], p: 'MI', sec: 13, items: [
+    ['Vendor retakes possession through summary proceedings', 0, 'The land contract seller forfeits the vendee\u2019s interest.'],
+    ['Sheriff\u2019s sale by advertisement, then a redemption period', 1, 'Foreclosure by advertisement.'],
+    ['90 days or 6 months, depending on how much of the price was paid', 0, 'Forfeiture tiers: under 50% or 50% and up.'],
+    ['6 months or 1 year, depending on how much of the debt is owed', 1, 'Redemption tiers turn on the 66\u2154% line.'] ] },
+];
+
+/* Decision trees: q = question node, r = result node */
+const TREES = [
+  { id: 'fixture', t: 'Fixture or personal property?', d: 'Who keeps the item at closing.', p: 'N', sec: 1, n: {
+    a: { q: 'Does a written agreement (purchase agreement or lease) say who gets the item?', o: [['Yes', 'ra'], ['No', 'b']] },
+    ra: { r: 'The written agreement controls', t: 'Agreement beats every other test. Good agents write disputed items into the purchase agreement.' },
+    b: { q: 'Did a tenant install it for their business (shelving, ovens, salon chairs)?', o: [['Yes', 'rt'], ['No', 'c']] },
+    rt: { r: 'Trade fixture: the tenant\u2019s personal property', t: 'The tenant may remove it before the lease ends and must repair any damage. Left behind after the lease ends, it generally becomes the landlord\u2019s.' },
+    c: { q: 'Would removing it damage the property (bolted, plumbed, wired, cemented)?', o: [['Yes', 'r1'], ['No', 'd']] },
+    r1: { r: 'Fixture: real property, it stays', t: 'Method of attachment. It passes with the deed unless the agreement excludes it.' },
+    d: { q: 'Was it custom made or adapted for this property (fitted storm windows, built-ins)?', o: [['Yes', 'r2'], ['No', 'e']] },
+    r2: { r: 'Fixture, even if it\u2019s easy to remove', t: 'Adaptability. Custom storm windows stay even when they\u2019re stored in the garage.' },
+    e: { q: 'Did the person who installed it clearly intend it to stay?', o: [['Yes', 'r3'], ['No', 'rp']] },
+    r3: { r: 'Fixture', t: 'Intention is the most important of the MARIA tests: Method, Adaptability, Relationship, Intention, Agreement.' },
+    rp: { r: 'Personal property: it goes with the seller', t: 'Freestanding, unadapted items (a free-standing fridge, rugs, furniture) are chattels. They transfer by bill of sale, not by deed.' } } },
+  { id: 'contract', t: 'What is this contract\u2019s status?', d: 'Void, voidable, unenforceable, executory, executed.', p: 'N', sec: 4, n: {
+    a: { q: 'Is the purpose legal?', o: [['Yes', 'b'], ['No', 'rv']] },
+    rv: { r: 'Void', t: 'No contract at all. An agreement to do something illegal has no legal effect for anyone.' },
+    b: { q: 'Does a party lack capacity?', o: [['No, all adults of sound mind', 'd'], ['A minor, or someone impaired at signing', 'rm'], ['A court declared the person incompetent', 'rv2']] },
+    rm: { r: 'Voidable by that party', t: 'The minor (or impaired party) can choose to go through with it or back out. The other side is bound.' },
+    rv2: { r: 'Void', t: 'Someone a court has declared incompetent can\u2019t contract. A guardian acts for them.' },
+    d: { q: 'Was there an offer, an acceptance communicated back to the offeror, and consideration?', o: [['Yes', 'e'], ['No', 'rn']] },
+    rn: { r: 'No contract yet', t: 'Until acceptance is communicated, the offeror can revoke. A counteroffer rejects and replaces the original offer.' },
+    e: { q: 'Was consent gotten by fraud, misrepresentation, duress or undue influence?', o: [['Yes', 'rf'], ['No', 'f']] },
+    rf: { r: 'Voidable by the injured party', t: 'The victim decides whether to rescind or enforce.' },
+    f: { q: 'Is it a real estate sale (or a lease over 1 year) in writing and signed by the party to be charged?', o: [['Yes', 'g'], ['No', 'ru']] },
+    ru: { r: 'Valid but unenforceable', t: 'The Statute of Frauds requires these in writing. If both sides perform anyway, it stands.' },
+    g: { q: 'Has everything been performed (closed, deed delivered, paid)?', o: [['Yes', 'rx'], ['No', 'ry']] },
+    rx: { r: 'Valid and executed', t: 'Fully performed. Executed means done, not just signed.' },
+    ry: { r: 'Valid and executory', t: 'Signed, but something is still to be done. A signed purchase agreement waiting on financing is executory.' } } },
+  { id: 'fair', t: 'Is this fair housing exemption real?', d: 'Federal FHA versus Michigan ELCRA.', p: 'MI', sec: 11, n: {
+    a: { q: 'Is the discrimination based on race?', o: [['Yes', 'rr'], ['No', 'b']] },
+    rr: { r: 'Never exempt', t: 'The Civil Rights Act of 1866 bans racial discrimination in all property transactions, with no exceptions.' },
+    b: { q: 'Is a real estate licensee involved, or does an ad state a preference?', o: [['Yes', 'rl'], ['No', 'c']] },
+    rl: { r: 'No exemption', t: 'Using a licensee or a discriminatory ad wipes out the exemptions. Advertising is never exempt.' },
+    c: { q: 'Which situation fits?', o: [['Owner lives in a building of 2 units or fewer', 'r2'], ['Owner lives in a 3- or 4-unit building', 'r34'], ['Owner sells or rents a single-family home, no agent', 'rs'], ['Owner rents out their own home for a year after living there', 'ry'], ['Senior housing turns away families with kids', 'rsen'], ['Religious group or private club housing for members', 'rrel']] },
+    r2: { r: 'Exempt under both laws', t: 'Federal Mrs. Murphy covers up to 4 units. Michigan ELCRA covers up to 2 units when the owner or immediate family lives there. Renting rooms in the owner\u2019s own single-family home is also exempt under ELCRA.' },
+    r34: { r: 'Federal: exempt. Michigan: NOT exempt', t: 'Mrs. Murphy stops at 4 units, but ELCRA\u2019s owner-occupied exemption stops at 2. In Michigan, the 3- or 4-unit owner is covered by ELCRA.' },
+    rs: { r: 'Federal: exempt. Michigan: NOT exempt', t: 'Federal law exempts an owner of no more than 3 single-family homes selling or renting without a broker. ELCRA has no general for-sale-by-owner exemption.' },
+    ry: { r: 'Michigan: exempt', t: 'ELCRA exempts renting your own residence for up to 12 months if you lived there at least 3 months before the tenant moved in and keep it as your legal residence.' },
+    rsen: { r: 'Allowed, for familial status and age only', t: 'Federal: 55+ housing (80% of units with a resident 55+) or 62+ housing. Michigan ELCRA: housing for people 50 or older. Senior housing still can\u2019t discriminate on race, religion, sex or other classes.' },
+    rrel: { r: 'Federal exemption only', t: 'Federal law lets a religious group favor its members in non-commercial housing (if membership isn\u2019t limited by race), and a private club favor members in its lodging. ELCRA\u2019s housing exemptions (MCL 37.2503) don\u2019t list these.' } } },
+  { id: 'redeem', t: 'Michigan foreclosure: how long to redeem?', d: 'After a sheriff\u2019s sale by advertisement.', p: 'MI', sec: 13, n: {
+    a: { q: 'Is the property abandoned?', o: [['Yes', 'rab'], ['No', 'b']] },
+    rab: { r: '1 month (30 days)', t: 'Abandoned property gets the shortest redemption period.' },
+    b: { q: 'Is it agricultural property?', o: [['Yes', 'rag'], ['No', 'c']] },
+    rag: { r: '1 year', t: 'Agricultural property always gets 1 year.' },
+    c: { q: 'At the sale, is MORE than 66\u2154% of the original debt still owed?', o: [['Yes, they paid down less than a third', 'r6'], ['No, they paid down more than a third', 'r1']] },
+    r6: { r: '6 months', t: 'Owing most of the loan means the shorter period. The owner may stay in possession until it runs out.' },
+    r1: { r: '1 year', t: 'Paying more down earns the longer period. Older materials mention a 3-acre test; it is no longer in the statute.' } } },
+  { id: 'prorate', t: 'Proration: who gets the credit?', d: 'Debits and credits at closing.', p: 'N', sec: 6, n: {
+    a: { q: 'What kind of item is it?', o: [['Paid ahead by the seller (prepaid)', 'rp'], ['Not yet paid, due after closing (in arrears)', 'ra'], ['Rent the seller already collected for this month', 'rr'], ['Interest on a loan the buyer is assuming', 'ri']] },
+    rp: { r: 'Credit seller, debit buyer', t: 'The seller paid for days the buyer will use, so the buyer reimburses the seller for the days after closing.' },
+    ra: { r: 'Debit seller, credit buyer', t: 'The buyer will pay the whole bill later, so the seller hands over their share for the days before closing.' },
+    rr: { r: 'Debit seller, credit buyer', t: 'The seller collected rent that belongs to the new owner for the days after closing.' },
+    ri: { r: 'Debit seller, credit buyer', t: 'Mortgage interest is paid in arrears, so the seller owes the interest that built up during their ownership.' } } },
+  { id: 'agency', t: 'Michigan: what do I owe this person?', d: 'Client, customer, and the disclosure form.', p: 'MI', sec: 12, n: {
+    a: { q: 'Does this person have a written agency agreement with your brokerage?', o: [['Yes', 'rc'], ['No', 'b']] },
+    rc: { r: 'Client: full fiduciary duties', t: 'Obedience, loyalty, disclosure, confidentiality, accounting and reasonable care (OLDCAR).' },
+    b: { q: 'Are they about to share confidential information (their top price, their motivation)?', o: [['Yes', 'rd'], ['No', 'rk']] },
+    rd: { r: 'Give the agency disclosure form first', t: 'Michigan requires the written agency disclosure before the buyer or seller discloses any confidential information.' },
+    rk: { r: 'Customer: honesty, not advocacy', t: 'You owe honesty, fair dealing and disclosure of known material defects. No loyalty, and you keep your own client\u2019s secrets.' } } },
+];
+
+/* ================= MATH GYM ================= */
+const ri = (a, b, s = 1) => a + s * Math.floor(Math.random() * (Math.floor((b - a) / s) + 1));
+const pk = a => a[Math.floor(Math.random() * a.length)];
+const $0 = n => '$' + Math.round(n).toLocaleString('en-US');
+const $2 = n => '$' + (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DIM = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+function mk(s, right, wrong, steps, tip) {
+  const seen = new Set([right]), opts = [[right, 'Correct. ' + (steps[steps.length - 1] || '')]];
+  for (const [w, why] of wrong) if (!seen.has(w)) { seen.add(w); opts.push([w, why]); }
+  let k = 1.1;
+  while (opts.length < 4 && k < 3) {
+    const alt = right.replace(/\d[\d,]*(\.\d+)?/, m => { const v = parseFloat(m.replace(/,/g, '')) * k; return m.includes('.') ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.round(v).toLocaleString('en-US'); });
+    if (!seen.has(alt)) { seen.add(alt); opts.push([alt, 'Arithmetic slip. Rework the steps.']); } k += .07;
+  }
+  const sh = shuffle(opts.slice(0, 4));
+  return { s, o: sh.map(x => x[0]), n: sh.map(x => x[1]), a: sh.findIndex(x => x[0] === right), steps, tip };
+}
+const GEN = [
+  ['comm', 'Commission splits', () => {
+    const price = ri(180, 650, 5) * 1000, rate = pk([5, 6, 7]), share = pk([50, 60, 70]);
+    const tot = price * rate / 100, side = tot / 2, ag = side * share / 100;
+    return mk(`A home sells for ${$0(price)} at a ${rate}% commission, split 50/50 between the listing and selling brokers. The listing salesperson gets ${share}% of the listing broker's share. What does the salesperson earn?`, $0(ag),
+      [[$0(tot * share / 100), 'Applied the salesperson split to the whole commission and skipped the 50/50 co-broke.'], [$0(side), 'Stopped at the broker\u2019s half. Take the salesperson\u2019s cut of it.'], [$0(side * (100 - share) / 100), 'That\u2019s the broker\u2019s piece, not the salesperson\u2019s.']],
+      [`Total: ${$0(price)} \u00d7 ${rate}% = ${$0(tot)}`, `Listing side: half = ${$0(side)}`, `Salesperson: ${share}% of ${$0(side)} = ${$0(ag)}`], 'Peel it in layers: total, then each split, one at a time.');
+  }],
+  ['tier', 'Tiered commission', () => {
+    const price = ri(250, 600, 5) * 1000, r2 = pk([3, 3.5, 4]);
+    const ans = 7000 + (price - 100000) * r2 / 100;
+    return mk(`A listing pays 7% on the first $100,000 of the price and ${r2}% on everything above that. The home sells for ${$0(price)}. What is the total commission?`, $0(ans),
+      [[$0(price * .07), 'Applied 7% to the whole price. 7% only covers the first $100,000.'], [$0(price * r2 / 100), 'Applied the second rate to the whole price.'], [$0(7000 + price * r2 / 100), 'Charged the second rate on the full price instead of only the part above $100,000.']],
+      ['First tier: $100,000 \u00d7 7% = $7,000', `Rest: ${$0(price - 100000)} \u00d7 ${r2}% = ${$0((price - 100000) * r2 / 100)}`, `Total: ${$0(ans)}`], 'Each rate only touches its own slice.');
+  }],
+  ['net', 'Seller\u2019s net', () => {
+    const net = ri(180, 420, 5) * 1000, rate = pk([5, 6, 7]), c = ri(3, 9) * 1000;
+    const ans = (net + c) / (1 - rate / 100);
+    return mk(`A seller wants to walk away with ${$0(net)} after paying a ${rate}% commission and ${$0(c)} in other closing costs. What is the lowest sale price that does it (nearest dollar)?`, $0(ans),
+      [[$0((net + c) * (1 + rate / 100)), 'Multiplied by 1 + rate. The commission comes off the sale price, so divide by (1 \u2212 rate).'], [$0(net / (1 - rate / 100) + c), 'Grossed up only the net. The costs also come out of what\u2019s left after commission.'], [$0(net * (1 + rate / 100) + c), 'Figured commission on the net instead of the price.']],
+      [`Seller must keep: ${$0(net)} + ${$0(c)} = ${$0(net + c)}`, `That is ${100 - rate}% of the price`, `Price = ${$0(net + c)} \u00f7 ${(1 - rate / 100).toFixed(2)} = ${$0(ans)}`], 'Net problems divide. Never multiply the net by 1.0x.');
+  }],
+  ['ltv', 'Loan-to-value and down payment', () => {
+    const price = ri(200, 500, 5) * 1000, ap = price - ri(5, 25) * 1000, ltv = pk([80, 90, 95]);
+    const loan = ap * ltv / 100, down = price - loan;
+    return mk(`A buyer agrees to pay ${$0(price)}. The appraisal comes in at ${$0(ap)}. The lender makes ${ltv === 80 ? 'an' : 'a'} ${ltv}% loan-to-value loan. How much cash does the buyer need for the down payment (ignore closing costs)?`, $0(down),
+      [[$0(price * (1 - ltv / 100)), 'Used the contract price. Lenders lend on the LOWER of price or appraisal.'], [$0(ap * (1 - ltv / 100)), 'That\u2019s the down payment on the appraisal, but the buyer still pays the full contract price.'], [$0(loan), 'That\u2019s the loan amount, not the cash.']],
+      [`Lower of price and appraisal: ${$0(ap)}`, `Loan: ${$0(ap)} \u00d7 ${ltv}% = ${$0(loan)}`, `Cash: ${$0(price)} \u2212 ${$0(loan)} = ${$0(down)}`], 'Loan on the lower number; the buyer covers the gap in cash.');
+  }],
+  ['pts', 'Discount points', () => {
+    const price = ri(200, 450, 5) * 1000, ltv = pk([80, 90]), p = pk([1, 1.5, 2, 2.5, 3]);
+    const loan = price * ltv / 100, c = loan * p / 100;
+    return mk(`A buyer purchases for ${$0(price)} with ${ltv === 80 ? 'an' : 'a'} ${ltv}% loan and pays ${p} point${p === 1 ? '' : 's'}. What do the points cost?`, $0(c),
+      [[$0(price * p / 100), 'Points are a percent of the LOAN, not the price.'], [$0(c * 10), 'Decimal slip: 1 point = 1% = 0.01.'], [$0((price - loan) * p / 100), 'Figured points on the down payment.']],
+      [`Loan: ${$0(price)} \u00d7 ${ltv}% = ${$0(loan)}`, `Points: ${$0(loan)} \u00d7 ${p}% = ${$0(c)}`], 'Find the loan first.');
+  }],
+  ['int', 'Monthly interest', () => {
+    const bal = ri(120, 400) * 1000, r = pk([5.5, 6, 6.25, 6.5, 6.75, 7, 7.25, 7.5]);
+    const ans = bal * r / 100 / 12;
+    return mk(`A loan balance is ${$0(bal)} at ${r}% annual interest. How much interest is due for one month?`, $2(ans),
+      [[$2(bal * r / 100), 'That\u2019s a full year of interest. Divide by 12.'], [$2(bal * r / 1000 / 12), 'Decimal slip on the rate.'], [$2(bal * r / 100 / 52), 'Divided by 52 weeks. Monthly means \u00f7 12.']],
+      [`Annual: ${$0(bal)} \u00d7 ${r}% = ${$2(bal * r / 100)}`, `Monthly: \u00f7 12 = ${$2(ans)}`], 'Balance \u00d7 rate \u00f7 12.');
+  }],
+  ['mill', 'Michigan property tax (mills)', () => {
+    const sev = ri(90, 260) * 1000, tv = sev - ri(10, 60) * 1000, m = ri(28, 65);
+    const ans = tv * m / 1000;
+    return mk(`A Michigan home has a state equalized value of ${$0(sev)} and a taxable value of ${$0(tv)}. The total rate is ${m} mills. What is the annual property tax?`, $0(ans),
+      [[$0(sev * m / 1000), 'Michigan tax runs on TAXABLE value, not SEV.'], [$0(tv * m / 100), 'A mill is 1/1,000, not 1/100.'], [$0(tv * 2 * m / 1000), 'Doubled to market value. Use taxable value as given.']],
+      [`Tax = taxable value \u00d7 mills \u00f7 1,000`, `${$0(tv)} \u00d7 ${m} \u00f7 1,000 = ${$0(ans)}`], `${m} mills = 0.0${String(m).padStart(2, '0')}. Never 0.${m}.`);
+  }],
+  ['tt', 'Michigan transfer tax', () => {
+    const price = ri(150, 600) * 1000, t = price / 1000 * 8.6;
+    return mk(`A Michigan home sells for ${$0(price)}. What is the state plus county transfer tax, and who pays it by default?`, `${$2(t)}, paid by the seller`,
+      [[`${$2(price / 1000 * 7.5)}, paid by the seller`, 'State only ($7.50). Add the county $1.10.'], [`${$2(t)}, paid by the buyer`, 'Right amount, wrong payer. In Michigan the seller pays.'], [`${$2(price / 1000 * 1.1)}, paid by the seller`, 'County only ($1.10). Add the state $7.50.']],
+      [`${$0(price)} \u00f7 1,000 = ${price / 1000}`, `\u00d7 $8.60 = ${$2(t)}`], '$7.50 state + $1.10 county = $8.60 per $1,000.');
+  }],
+  ['pro', 'Tax proration', () => {
+    const ann = ri(2400, 7200, 12), mo = ri(1, 10), dy = ri(1, 28);
+    let doy = dy; for (let i = 0; i < mo; i++) doy += DIM[i];
+    const amt = ann / 365 * doy;
+    return mk(`Closing is ${MON[mo]} ${dy}. This year's property taxes of ${$0(ann)} will be paid later by the buyer (in arrears). The seller owns the day of closing. Using a 365-day year, what is the entry?`, `Debit seller, credit buyer ${$2(amt)}`,
+      [[`Credit seller, debit buyer ${$2(amt)}`, 'Backwards. The seller hasn\u2019t paid, so the seller owes the buyer.'], [`Debit seller, credit buyer ${$2(ann / 365 * (doy - 1))}`, 'Left out closing day, which the seller owns here.'], [`Debit seller, credit buyer ${$2(ann - amt)}`, 'That\u2019s the buyer\u2019s share of the year.']],
+      [`Daily: ${$0(ann)} \u00f7 365 = ${$2(ann / 365)}`, `Seller\u2019s days: Jan 1 to ${MON[mo].slice(0, 3)} ${dy} = ${doy}`, `${$2(ann / 365)} \u00d7 ${doy} = ${$2(amt)}`], 'Arrears: seller debit, buyer credit. Count closing day if the seller owns it.');
+  }],
+  ['acre', 'Legal description acres', () => {
+    const H = ['N\u00bd', 'S\u00bd', 'E\u00bd', 'W\u00bd'], Q = ['NE\u00bc', 'NW\u00bc', 'SE\u00bc', 'SW\u00bc'];
+    const parts = [pk(Math.random() < .5 ? H : Q), pk(Q)]; if (Math.random() < .5) parts.push(pk(Q));
+    const den = parts.reduce((a, p) => a * (p.includes('\u00bd') ? 2 : 4), 1), sum = parts.reduce((a, p) => a + (p.includes('\u00bd') ? 2 : 4), 0);
+    const ans = 640 / den, sec = ri(1, 36), ppa = pk([3500, 4200, 5000, 6500, 8000]), r2 = x => +x.toFixed(2);
+    const desc = parts.join(' of the ');
+    if (Math.random() < .5) return mk(`How many acres are in the ${desc} of Section ${sec}?`, `${ans} acres`,
+      [[`${r2(640 / sum)} acres`, 'Added the denominators. Multiply them.'], [`${ans * 2} acres`, 'Missed one division by 2.'], [`${ans / 2} acres`, 'Divided one time too many.']],
+      [`Multiply the bottoms: ${parts.map(p => p.includes('\u00bd') ? 2 : 4).join(' \u00d7 ')} = ${den}`, `640 \u00f7 ${den} = ${ans} acres`], 'A section is 640 acres. Read right to left, multiply every fraction.');
+    return mk(`Land sells for ${$0(ppa)} an acre. What does the ${desc} of Section ${sec} cost?`, $0(ans * ppa),
+      [[$0(640 / sum * ppa), 'Added the denominators. Multiply them.'], [$0(ans * 2 * ppa), 'Missed one division by 2.'], [$0(ans * ppa * 4), 'Missed one division by 4.']],
+      [`Acres: 640 \u00f7 ${den} = ${ans}`, `${ans} \u00d7 ${$0(ppa)} = ${$0(ans * ppa)}`], 'Acres first, then price.');
+  }],
+  ['lot', 'Lot size in acres', () => {
+    const L = ri(120, 400, 10), W = ri(100, 300, 10), sq = L * W;
+    const f = x => (Math.round(x * 100) / 100).toFixed(2) + ' acres';
+    return mk(`A rectangular lot is ${L} ft by ${W} ft. About how many acres is it?`, f(sq / 43560),
+      [[f(sq / 5280), '5,280 is feet in a mile.'], [f(sq / 4840), '4,840 is square YARDS in an acre.'], [f(sq / 64000), 'Mixed up 640 acres per section with feet.']],
+      [`${L} \u00d7 ${W} = ${sq.toLocaleString('en-US')} sq ft`, `\u00f7 43,560 = ${f(sq / 43560)}`], '1 acre = 43,560 sq ft.');
+  }],
+  ['cap', 'Income approach (cap rate)', () => {
+    const pgi = ri(80, 300) * 1000, v = pk([5, 8, 10]), ex = Math.round(pgi * ri(30, 45) / 100 / 1000) * 1000, debt = ri(30, 90) * 1000, cap = pk([6, 6.5, 7, 7.5, 8, 9, 10]);
+    const egi = pgi * (1 - v / 100), noi = egi - ex, val = noi / (cap / 100);
+    return mk(`An apartment building has potential gross income of ${$0(pgi)} a year, ${v}% vacancy and collection loss, operating expenses of ${$0(ex)}, and annual mortgage payments of ${$0(debt)}. At a ${cap}% cap rate, what is its value?`, $0(val),
+      [[$0((pgi - ex) / (cap / 100)), 'Forgot the vacancy and collection loss.'], [$0((noi - debt) / (cap / 100)), 'Subtracted the mortgage. Debt service is never an operating expense.'], [$0(noi * cap / 100), 'Multiplied by the cap rate. Value = NOI \u00f7 rate.']],
+      [`Effective gross: ${$0(pgi)} \u2212 ${v}% = ${$0(egi)}`, `NOI: ${$0(egi)} \u2212 ${$0(ex)} = ${$0(noi)}`, `Value: ${$0(noi)} \u00f7 ${cap}% = ${$0(val)}`], 'IRV: Income \u00f7 Rate = Value. Ignore the mortgage.');
+  }],
+  ['grm', 'Gross rent multiplier', () => {
+    const rent = ri(1200, 3200, 50), g = ri(110, 180);
+    if (Math.random() < .5) return mk(`Similar homes sell for a gross rent multiplier of ${g}. This home rents for ${$0(rent)} a month. What is its estimated value?`, $0(rent * g),
+      [[$0(rent * 12 * g), 'Used annual rent. A house GRM uses MONTHLY rent.'], [$0(rent * g / 12), 'Divided by 12 for no reason.'], [$0(rent * (g - 10)), 'Used the wrong multiplier.']],
+      [`Value = monthly rent \u00d7 GRM`, `${$0(rent)} \u00d7 ${g} = ${$0(rent * g)}`], 'Monthly with monthly.');
+    const price = rent * g;
+    return mk(`A home sold for ${$0(price)} and rents for ${$0(rent)} a month. What is its gross rent multiplier?`, String(g),
+      [[(price / rent / 12).toFixed(1), 'Divided by annual rent. That\u2019s a gross income multiplier, not a GRM.'], [(rent / price * 100).toFixed(2), 'That\u2019s rent as a percent of price.'], [String(g + 12), 'Arithmetic slip.']],
+      [`GRM = price \u00f7 monthly rent`, `${$0(price)} \u00f7 ${$0(rent)} = ${g}`], 'Price \u00f7 monthly rent.');
+  }],
+  ['rev', 'Reverse profit or loss', () => {
+    const orig = ri(150, 400, 5) * 1000, p = pk([10, 12, 15, 20, 25]), gain = Math.random() < .6;
+    const sale = orig * (1 + (gain ? p : -p) / 100);
+    return mk(`An owner sold a house for ${$0(sale)}, a ${p}% ${gain ? 'profit' : 'loss'} on what they paid. What did they pay?`, $0(orig),
+      [[$0(gain ? sale * (1 - p / 100) : sale * (1 + p / 100)), `${gain ? 'Subtracted' : 'Added'} ${p}% of the SALE price. The % is of the original price, so divide.`], [$0(gain ? sale / (1 - p / 100) : sale / (1 + p / 100)), 'Treated a ' + (gain ? 'profit as a loss' : 'loss as a profit') + '.'], [$0(sale), 'Forgot to adjust at all.']],
+      [`Sale = original \u00d7 ${gain ? '1.' + String(p).padStart(2, '0') : (1 - p / 100).toFixed(2)}`, `Original = ${$0(sale)} \u00f7 ${(1 + (gain ? p : -p) / 100).toFixed(2)} = ${$0(orig)}`], 'Divide by (1 + %) for a gain, (1 \u2212 %) for a loss.');
+  }],
+  ['depr', 'Depreciation (tax)', () => {
+    const land = ri(40, 120) * 1000, tot = land + ri(150, 450) * 1000, b = tot - land;
+    return mk(`An investor buys a residential rental for ${$0(tot)}. The land is worth ${$0(land)}. Using straight-line depreciation over 27.5 years, what is the yearly deduction?`, $0(b / 27.5),
+      [[$0(tot / 27.5), 'Included the land. Land is never depreciated.'], [$0(b / 39), '39 years is for nonresidential property.'], [$0(b / 30), 'Wrong recovery period.']],
+      [`Building only: ${$0(tot)} \u2212 ${$0(land)} = ${$0(b)}`, `\u00f7 27.5 = ${$0(b / 27.5)}`], 'Take out the land first.');
+  }],
+  ['comp', 'Comparable adjustments', () => {
+    const c = ri(250, 450, 5) * 1000, [f, v] = pk([['a garage', ri(15, 25) * 1000], ['an extra bathroom', ri(8, 15) * 1000], ['a finished basement', ri(18, 30) * 1000]]);
+    const better = Math.random() < .5, ans = better ? c - v : c + v;
+    return mk(better ? `A comparable sold for ${$0(c)}. It has ${f} worth ${$0(v)}; the subject property doesn't. What is the comparable's adjusted price?` : `A comparable sold for ${$0(c)}. The subject has ${f} worth ${$0(v)}; the comparable doesn't. What is the comparable's adjusted price?`, $0(ans),
+      [[$0(better ? c + v : c - v), 'Wrong direction. Comp Better, Subtract; Comp Poorer, Add.'], [$0(c), 'Skipped the adjustment. Comps get adjusted to match the subject.'], [$0(better ? c - 2 * v : c + 2 * v), 'Adjusted twice.']],
+      [`${better ? 'The comp is better, so subtract' : 'The comp is worse, so add'}`, `${$0(c)} ${better ? '\u2212' : '+'} ${$0(v)} = ${$0(ans)}`], 'Always adjust the COMP, never the subject.');
+  }],
+  ['dep', 'Michigan security deposit', () => {
+    const rent = ri(900, 2600, 25);
+    return mk(`Rent is ${$0(rent)} a month. What is the most a Michigan landlord may collect as a security deposit?`, $0(rent * 1.5),
+      [[$0(rent), 'One month is common, but the cap is 1.5 months.'], [$0(rent * 2), 'Two months is over the Michigan cap.'], [$0(rent * 3), 'Way over the cap.']],
+      [`Cap: 1.5 \u00d7 ${$0(rent)} = ${$0(rent * 1.5)}`], '1.5 months\u2019 rent, max.');
+  }],
+  ['pre', 'Principal Residence Exemption', () => {
+    const tv = ri(80, 260) * 1000;
+    return mk(`A Michigan home has a taxable value of ${$0(tv)}. At the full 18 mills, about how much does the Principal Residence Exemption save each year?`, $0(tv * .018),
+      [[$0(tv * .18), '18 mills = 0.018, not 0.18.'], [$0(tv * .0018), 'Moved the decimal one place too far.'], [$0(tv * 2 * .018), 'Doubled to market value. Use taxable value.']],
+      [`${$0(tv)} \u00d7 18 \u00f7 1,000 = ${$0(tv * .018)}`], 'Mills \u00f7 1,000.');
+  }],
+];
+let mg = null;
+function mathGym(kind) {
+  if (kind !== undefined) mg = { kind, n: 0, right: 0, streak: 0, cur: null, picked: null };
+  if (!mg) mg = { kind: 'all', n: 0, right: 0, streak: 0, cur: null, picked: null };
+  if (!mg.cur) { const g = mg.kind === 'all' ? pk(GEN) : GEN.find(x => x[0] === mg.kind); mg.cur = Object.assign(g[2](), { g: g[0] }); mg.picked = null; }
+  const q = mg.cur, ans = mg.picked != null, st = S.games.math || {};
+  $('#view').innerHTML = `
+  ${backBar('Math gym')}
+  <div class="row" style="margin:8px 0"><select id="mk" class="grow" aria-label="Problem type"><option value="all">Mixed: every type</option>${GEN.map(g => `<option value="${g[0]}" ${mg.kind === g[0] ? 'selected' : ''}>${g[1]}${st[g[0]] ? ` (${st[g[0]][0]}/${st[g[0]][1]})` : ''}</option>`).join('')}</select></div>
+  <div class="row small mute"><span class="grow">${mg.right}/${mg.n} this session</span><span>Streak ${mg.streak}</span></div>
+  <span class="tag">${esc(GEN.find(g => g[0] === q.g)[1])} \u00b7 no paper, do it in your head</span>
+  <div class="q">${esc(q.s)}</div>
+  ${q.o.map((o, i) => optBtn(o, i, ans, q.a, mg.picked, q.n[i])).join('')}
+  ${ans ? `<div class="why"><b>${mg.picked === q.a ? 'Right.' : 'Not quite.'}</b><ol class="steps">${q.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><span class="mute small">${esc(q.tip)}</span></div>
+  <div class="row"><span class="grow"></span><button class="btn" id="nx">Next problem</button></div>` : `<p class="mute small">Infinite random problems. Every wrong option is a real mistake people make.</p>`}`;
+  $('#mk').onchange = e => { mathGym(e.target.value); };
+  if (!ans) $('#view').querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+    mg.picked = +b.dataset.o; mg.n++; const ok = mg.picked === q.a; if (ok) { mg.right++; mg.streak++; } else mg.streak = 0;
+    const m = S.games.math = S.games.math || {}; m[q.g] = m[q.g] || [0, 0]; m[q.g][1]++; if (ok) m[q.g][0]++; save(); mathGym();
+  });
+  $('#nx')?.addEventListener('click', () => { mg.cur = null; mathGym(); window.scrollTo(0, 0); });
+  wireBack();
+}
+
+/* ================= SHARED UI ================= */
+function optBtn(o, i, answered, a, picked, note) {
+  let cls = '', lab = '';
+  if (answered) { if (i === a) { cls = 'ok'; lab = i === picked ? 'Correct' : 'Correct answer'; } else if (i === picked) { cls = 'no'; lab = 'Your answer'; } }
+  return `<button class="opt ${cls}" data-o="${i}" ${answered ? 'aria-disabled="true"' : ''}><span class="l">${L[i]}</span><span>${esc(o)}${lab ? `<span class="lab">${lab}</span>` : ''}${answered && note ? `<span class="note">${esc(note)}</span>` : ''}</span></button>`;
+}
+function backBar(t, to = 'play') { return `<div class="row" style="margin-top:12px"><button class="btn2 back" data-back="${to}" aria-label="Back">\u2190</button><b class="grow" style="font-size:18px">${esc(t)}</b></div>`; }
+function wireBack() { $('#view').querySelectorAll('[data-back]').forEach(b => b.onclick = () => { stopAll(); go(b.dataset.back); }); }
+let gameT = null;
+function stopAll() { clearInterval(gameT); gameT = null; aud.on = false; stopSpeak(); relWake(); }
+
+/* ================= BET MODE (stakes & scoring) ================= */
+let bt = null;
+function betStats() {
+  const B = S.bets || [], st = { w: 0, l: 0, u: 0, risk: 0, by: { 1: [0, 0], 2: [0, 0], 3: [0, 0] } };
+  for (const b of B) { b.ok ? st.w++ : st.l++; st.u += b.ok ? b.s : -b.s; st.risk += b.s; st.by[b.s][1]++; if (b.ok) st.by[b.s][0]++; }
+  st.roi = st.risk ? Math.round(st.u / st.risk * 100) : 0; return st;
+}
+function badBeats() {
+  const last = {}; for (const b of S.bets || []) last[b.id] = b;
+  return Object.values(last).filter(b => b.s >= 2 && !b.ok && S.q[b.id] && !S.q[b.id].ok).map(b => byId[b.id]).filter(Boolean);
+}
+const fmtU = u => (u > 0 ? '+' : '') + u + 'u';
+function betHome() {
+  const st = betStats(), bb = badBeats();
+  $('#view').innerHTML = `${backBar('Lock it in')}
+  <div class="panel betcard"><div class="row"><div class="grow"><div class="mute small">Lifetime record</div><div class="rec">${st.w}-${st.l}</div></div><div style="text-align:right"><div class="rec ${st.u >= 0 ? 'up' : 'dn'}">${fmtU(st.u)}</div><div class="mute small">ROI ${st.roi}%</div></div></div></div>
+  <p style="margin:4px 0 12px">Pick your answer, then bet on it: <b>1u lean</b>, <b>2u solid</b>, <b>3u lock</b>. Right pays your stake, wrong costs it. A lock you miss is a <b>bad beat</b>: confident and wrong, the exact miss that sinks exam scores. Bad beats lead your next slate until you beat them.</p>
+  <button class="btn" id="go" style="width:100%">Start a 10-pick slate</button>
+  ${bb.length ? `<button class="btn2" id="gobb" style="width:100%;margin-top:10px">Bad beats only (${bb.length})</button>` : ''}
+  ${calib(st)}`;
+  $('#go').onclick = () => startBet(false); $('#gobb')?.addEventListener('click', () => startBet(true));
+  wireBack();
+}
+function calib(st) {
+  const row = (s, name, target) => { const [w, n] = st.by[s], p = n ? Math.round(w / n * 100) : null; return `<div class="sec"><div><b>${s}u ${name}</b><div class="sbar"><i style="width:${p ?? 0}%"></i></div></div><span class="small">${p == null ? '\u2013' : p + '%'}</span><span class="small mute">${n} picks</span></div>`; };
+  let msg = '';
+  const [w3, n3] = st.by[3], [w1, n1] = st.by[1];
+  if (n3 >= 5 && w3 / n3 < .85) msg = `Your locks hit ${Math.round(w3 / n3 * 100)}%. On the exam, a confident wrong answer costs the same as a guess, and you won\u2019t flag it for review. Those misses are queued first.`;
+  else if (n3 >= 5) msg = `Locks hitting ${Math.round(w3 / n3 * 100)}%. When you\u2019re sure, you\u2019re right. Trust those on exam day and spend your time on the leans.`;
+  if (n1 >= 5 && w1 / n1 > .75) msg += ` Your leans hit ${Math.round(w1 / n1 * 100)}%: you know more than you think. Back yourself more.`;
+  return `<div class="panel"><h3>Calibration</h3><p class="mute small" style="margin:4px 0 8px">How often each confidence level actually hits. Aim: locks 90%+, solids 75%+.</p>${row(3, 'locks')}${row(2, 'solids')}${row(1, 'leans')}${msg ? `<p style="margin:10px 0 0">${esc(msg)}</p>` : ''}</div>`;
+}
+function startBet(onlyBB) {
+  const bb = shuffle(badBeats());
+  const list = onlyBB ? bb.slice(0, 10) : bb.slice(0, 3).concat(pick(eligible().filter(q => !bb.includes(q)), 10 - Math.min(3, bb.length)));
+  bt = { list: shuffle(list), i: 0, picked: null, stake: 0, w: 0, l: 0, u: 0, beats: [] };
+  drawBet();
+}
+function drawBet() {
+  const q = bt.list[bt.i], done = bt.stake > 0;
+  $('#view').innerHTML = `${backBar('Lock it in')}
+  <div class="row small" style="margin:6px 0"><span class="grow mute">Pick ${bt.i + 1} of ${bt.list.length}</span><b>${bt.w}-${bt.l}</b>&nbsp;&nbsp;<b class="${bt.u >= 0 ? 'up' : 'dn'}">${fmtU(bt.u)}</b></div>
+  <div class="prog"><i style="width:${bt.i / bt.list.length * 100}%"></i></div>
+  <span class="tag ${q.p === 'MI' ? 'mi' : ''}">${q.p === 'MI' ? 'Michigan' : 'National'} \u00b7 ${esc(SECS[q.sec][0])}</span>
+  <div class="q">${esc(q.s)}</div>
+  ${q.o.map((o, i) => done ? optBtn(o, i, true, q.a, bt.picked, q.n && q.n[i]) : `<button class="opt ${bt.picked === i ? 'sel' : ''}" data-o="${i}"><span class="l">${L[i]}</span><span>${esc(o)}</span></button>`).join('')}
+  ${done ? `<div class="why"><b class="${bt.picked === q.a ? 'up' : 'dn'}">${bt.picked === q.a ? 'Cashed ' + fmtU(bt.stake) : (bt.stake === 3 ? 'Bad beat ' : 'Lost ') + fmtU(-bt.stake)}.</b> ${esc(q.e)}</div><div class="row"><span class="grow"></span><button class="btn" id="nx">${bt.i + 1 < bt.list.length ? 'Next pick' : 'Settle the slate'}</button></div>`
+    : bt.picked != null ? `<div class="stakes" role="group" aria-label="Your stake"><button data-s="1"><b>1u</b><small>Lean</small></button><button data-s="2"><b>2u</b><small>Solid</small></button><button data-s="3"><b>3u</b><small>Lock</small></button></div><p class="mute small" style="text-align:center">How sure are you? Bet it.</p>` : `<p class="mute small">Choose your answer, then set your stake.</p>`}`;
+  if (!done) $('#view').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { bt.picked = +b.dataset.o; drawBet(); setTimeout(() => $('.stakes')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 30); });
+  $('#view').querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+    bt.stake = +b.dataset.s; const ok = bt.picked === q.a;
+    if (ok) { bt.w++; bt.u += bt.stake; } else { bt.l++; bt.u -= bt.stake; if (bt.stake === 3) bt.beats.push(q); }
+    (S.bets = S.bets || []).push({ id: q.id, s: bt.stake, ok, t: Date.now() }); if (S.bets.length > 3000) S.bets.shift();
+    record(q, ok); save(); drawBet();
+    if (!ok) setTimeout(() => document.querySelector('.why')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+  });
+  $('#nx')?.addEventListener('click', () => { bt.i++; bt.picked = null; bt.stake = 0; if (bt.i < bt.list.length) { drawBet(); window.scrollTo(0, 0); } else settleBet(); });
+  wireBack();
+}
+function settleBet() {
+  const st = betStats();
+  $('#view').innerHTML = `${backBar('Slate settled')}
+  <div class="panel" style="text-align:center"><div class="mute">This slate</div><div class="score">${bt.w}-${bt.l}</div><div class="rec ${bt.u >= 0 ? 'up' : 'dn'}">${fmtU(bt.u)}</div>
+  <p class="mute small">Lifetime ${st.w}-${st.l}, ${fmtU(st.u)}, ROI ${st.roi}%</p>
+  <div class="row" style="justify-content:center"><button class="btn" id="again">Next slate</button><button class="btn2" id="home">Record and calibration</button></div></div>
+  ${bt.beats.length ? `<div class="panel"><h3>Bad beats this slate</h3>${bt.beats.map(q => `<details><summary>${esc(q.s)}</summary><p><b>Answer:</b> ${esc(q.o[q.a])}</p><p class="mute">${esc(q.e)}</p></details>`).join('')}</div>` : ''}`;
+  $('#again').onclick = () => startBet(false); $('#home').onclick = betHome; wireBack();
+}
+
+/* ================= LIGHTNING ================= */
+let lt = null;
+function lightItems() {
+  const items = [];
+  for (const n of NUMS) items.push({ s: n[0], o: shuffle([n[1], ...n[2]]), right: n[1], why: n[5] });
+  for (const c of CONF) for (const it of c.items) items.push({ s: it[0], o: c.terms.slice(), right: c.terms[it[1]], why: it[2], conf: c.t });
+  for (const q of eligible()) if (q.s.length <= 150 && q.o.every(o => o.length <= 70)) items.push({ s: q.s, o: q.o, right: q.o[q.a], why: q.e, q });
+  return shuffle(items);
+}
+function lightning() {
+  const best = S.games.lr || 0;
+  $('#view').innerHTML = `${backBar('Lightning round')}
+  <div class="panel" style="text-align:center"><div class="mute">Best score</div><div class="score">${best}</div>
+  <p>60 seconds. Numbers, look-alike terms, quick questions. Every 3 in a row raises your multiplier. A miss resets it and costs 3 seconds.</p>
+  <button class="btn" id="go" style="width:100%">Go</button></div>`;
+  $('#go').onclick = () => { lt = { items: lightItems(), i: 0, score: 0, streak: 0, right: 0, n: 0, end: Date.now() + 60e3, miss: [], lock: false }; drawLight(); gameT = setInterval(lightTick, 200); };
+  wireBack();
+}
+function lightTick() {
+  const l = lt.end - Date.now(), t = $('#lt'), bar = $('#ltb');
+  if (t) t.textContent = Math.max(0, Math.ceil(l / 1e3)) + 's'; if (bar) bar.style.width = Math.max(0, l / 600) + '%';
+  if (l <= 0) { clearInterval(gameT); gameT = null; endLight(); }
+}
+function drawLight() {
+  const it = lt.items[lt.i % lt.items.length], mult = 1 + Math.min(3, Math.floor(lt.streak / 3));
+  $('#view').innerHTML = `
+  <div class="row" style="margin-top:12px"><b id="lt" class="timer">60s</b><span class="grow"></span><b>${lt.score}</b>&nbsp;<span class="mult">\u00d7${mult}</span></div>
+  <div class="prog"><i id="ltb" style="width:100%"></i></div>
+  ${it.conf ? `<span class="tag">${esc(it.conf)}</span>` : ''}
+  <div class="q">${esc(it.s)}</div>
+  ${it.o.map((o, i) => `<button class="opt lo" data-o="${i}"><span class="l">${L[i]}</span><span>${esc(o)}</span></button>`).join('')}`;
+  lightTick();
+  $('#view').querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+    if (lt.lock) return; lt.lock = true;
+    const ok = it.o[+b.dataset.o] === it.right; lt.n++;
+    if (ok) { lt.right++; lt.score += 10 * mult; lt.streak++; b.classList.add('ok'); }
+    else { lt.streak = 0; lt.end -= 3e3; lt.miss.push(it); b.classList.add('no'); $('#view').querySelectorAll('[data-o]').forEach(x => { if (it.o[+x.dataset.o] === it.right) x.classList.add('ok'); }); }
+    if (it.q) record(it.q, ok);
+    setTimeout(() => { lt.lock = false; lt.i++; if (gameT) drawLight(); }, ok ? 250 : 900);
+  });
+}
+function endLight() {
+  const nb = lt.score > (S.games.lr || 0); if (nb) S.games.lr = lt.score; save();
+  $('#view').innerHTML = `${backBar('Lightning round')}
+  <div class="panel" style="text-align:center"><div class="mute">${nb ? 'New best' : 'Score'}</div><div class="score ${nb ? 'pass' : ''}">${lt.score}</div><p>${lt.right} of ${lt.n} right</p>
+  <div class="row" style="justify-content:center"><button class="btn" id="go">Again</button></div></div>
+  ${lt.miss.length ? `<div class="panel"><h3>Fix these</h3>${lt.miss.map(m => `<div class="kv"><b>${esc(m.s)}</b><span>${esc(m.right)}. ${esc(m.why)}</span></div>`).join('')}</div>` : ''}`;
+  $('#go').onclick = lightning; wireBack();
+}
+
+/* ================= NUMBER BLITZ (mastery loop) ================= */
+let nbz = null;
+function blitz(filter) {
+  if (filter !== undefined || !nbz) {
+    const f = filter || 'MI', pool = NUMS.filter(n => f === 'all' || n[3] === f);
+    nbz = { f, q: shuffle(pool).map(n => ({ n, o: shuffle([n[1], ...n[2]]) })), done: 0, total: pool.length, picked: null, miss: 0 };
+  }
+  const cur = nbz.q[0];
+  if (!cur) {
+    $('#view').innerHTML = `${backBar('Number blitz')}<div class="panel" style="text-align:center"><h2>All ${nbz.total} locked in</h2><p class="mute">${nbz.miss} miss${nbz.miss === 1 ? '' : 'es'} along the way. Every miss came back until you got it.</p><button class="btn" id="again">Run it again</button></div>`;
+    $('#again').onclick = () => blitz(nbz.f); wireBack(); return;
+  }
+  const n = cur.n, ans = nbz.picked != null, a = cur.o.indexOf(n[1]);
+  $('#view').innerHTML = `${backBar('Number blitz')}
+  <div class="row" style="margin:8px 0">${[['MI', 'Michigan'], ['N', 'National'], ['all', 'All']].map(x => `<button class="chip" data-f="${x[0]}" aria-pressed="${nbz.f === x[0]}">${x[1]}</button>`).join('')}</div>
+  <div class="row small mute"><span class="grow">${nbz.done} of ${nbz.total} mastered</span><span>Misses come back</span></div>
+  <div class="prog"><i style="width:${nbz.done / nbz.total * 100}%"></i></div>
+  <div class="q">${esc(n[0]).replace('___', '<span class="blank">___</span>')}</div>
+  ${cur.o.map((o, i) => optBtn(o, i, ans, a, nbz.picked, i === a && ans ? n[5] : '')).join('')}
+  ${ans ? `<div class="row"><span class="grow"></span><button class="btn" id="nx">Next</button></div>` : ''}`;
+  $('#view').querySelectorAll('[data-f]').forEach(b => b.onclick = () => blitz(b.dataset.f));
+  if (!ans) $('#view').querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+    nbz.picked = +b.dataset.o; const ok = nbz.picked === a; const g = S.games.nb = S.games.nb || {}; const k = n[0].slice(0, 40); g[k] = g[k] || [0, 0]; g[k][1]++; if (ok) g[k][0]++; save();
+    if (!ok) nbz.miss++; blitz();
+    if (ok) setTimeout(() => { if (nbz.picked != null && nbz.q[0] === cur) { advBlitz(true); } }, 700);
+  });
+  $('#nx')?.addEventListener('click', () => advBlitz(nbz.picked === a));
+  wireBack();
+}
+function advBlitz(ok) {
+  const cur = nbz.q.shift(); nbz.picked = null;
+  if (ok) nbz.done++; else nbz.q.splice(Math.min(3, nbz.q.length), 0, { n: cur.n, o: shuffle(cur.o) });
+  blitz();
+}
+
+/* ================= SORT THE LOOK-ALIKES ================= */
+let sr = null;
+function sorter(k) {
+  if (k === undefined && !sr) {
+    const st = S.games.cf || {};
+    $('#view').innerHTML = `${backBar('Look-alikes')}
+    <p style="margin:6px 0 12px">The exam\u2019s favorite trick is a wrong answer that\u2019s the right term\u2019s twin. Sort each situation into the term it describes.</p>
+    <button class="btn" data-k="mix" style="width:100%">Mixed 15</button>
+    <div class="modes" style="margin-top:12px">${CONF.map(c => `<button class="mode" data-k="${c.k}"><b>${esc(c.t)}</b><span>${c.items.length} cases${st[c.k] ? ` \u00b7 ${Math.round(st[c.k][0] / st[c.k][1] * 100)}% so far` : ''}${c.p === 'MI' ? ' \u00b7 Michigan' : ''}</span></button>`).join('')}</div>`;
+    $('#view').querySelectorAll('[data-k]').forEach(b => b.onclick = () => sorter(b.dataset.k)); wireBack(); return;
+  }
+  if (k != null) {
+    const list = k === 'mix' ? shuffle(CONF.flatMap(c => c.items.map(it => ({ c, it })))).slice(0, 15) : shuffle(CONF.find(c => c.k === k).items.map(it => ({ c: CONF.find(c => c.k === k), it })));
+    sr = { list, i: 0, picked: null, right: 0 };
+  }
+  const cur = sr.list[sr.i];
+  if (!cur) {
+    $('#view').innerHTML = `${backBar('Look-alikes')}<div class="panel" style="text-align:center"><div class="score">${sr.right}/${sr.list.length}</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="m">Pick another set</button></div></div>`;
+    $('#m').onclick = () => { sr = null; sorter(); }; wireBack(); return;
+  }
+  const { c, it } = cur, ans = sr.picked != null;
+  $('#view').innerHTML = `${backBar('Look-alikes')}
+  <div class="row small mute" style="margin-top:6px"><span class="grow">${esc(c.t)}</span><span>${sr.i + 1}/${sr.list.length} \u00b7 ${sr.right} right</span></div>
+  <div class="q sortq">${esc(it[0])}</div>
+  <div class="terms">${c.terms.map((t, i) => `<button class="term ${ans ? (i === it[1] ? 'ok' : i === sr.picked ? 'no' : '') : ''}" data-t="${i}">${esc(t)}</button>`).join('')}</div>
+  ${ans ? `<div class="why"><b>${sr.picked === it[1] ? 'Right.' : c.terms[it[1]] + '.'}</b> ${esc(it[2])}</div><div class="row"><span class="grow"></span><button class="btn" id="nx">Next</button></div>` : ''}`;
+  if (!ans) $('#view').querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    sr.picked = +b.dataset.t; const ok = sr.picked === it[1]; if (ok) sr.right++;
+    const st = S.games.cf = S.games.cf || {}; st[c.k] = st[c.k] || [0, 0]; st[c.k][1]++; if (ok) st[c.k][0]++; save(); sorter(null);
+  });
+  $('#nx')?.addEventListener('click', () => { sr.i++; sr.picked = null; sorter(null); });
+  $('#view').querySelector('[data-back]').onclick = () => { sr = null; sorter(); };
+}
+
+/* ================= MATCH PAIRS ================= */
+let mt = null;
+function matchGame() {
+  const pool = CS.filter(c => (c.t === 'term' || c.t === 'fact') && c.f.length <= 42 && c.b.length <= 95 && !/below|above|Section \d|\//i.test(c.b + c.f));
+  const bySec = {}; pool.forEach(c => (bySec[c.sec] = bySec[c.sec] || []).push(c));
+  const secs = Object.keys(bySec).filter(k => bySec[k].length >= 6);
+  const set = secs.length && Math.random() < .7 ? shuffle(bySec[pk(secs)]).slice(0, 6) : shuffle(pool).slice(0, 6);
+  mt = { set, defs: shuffle(set), sel: null, done: new Set(), err: 0, start: Date.now() };
+  drawMatch();
+}
+function drawMatch() {
+  const best = S.games.mt;
+  $('#view').innerHTML = `${backBar('Match pairs')}
+  <div class="row small mute" style="margin:6px 0"><span class="grow">Tap a term, then its meaning. ${mt.set[0] && SECS[mt.set[0].sec] ? esc(SECS[mt.set[0].sec][0]) : ''}</span><span>${mt.err} misses${best ? ` \u00b7 best ${best}s` : ''}</span></div>
+  <div class="match"><div>${mt.set.map(c => `<button class="mt t ${mt.done.has(c.id) ? 'ok' : ''} ${mt.sel === c.id ? 'sel' : ''}" data-t="${c.id}" ${mt.done.has(c.id) ? 'disabled' : ''}>${esc(c.f)}</button>`).join('')}</div>
+  <div>${mt.defs.map(c => `<button class="mt d ${mt.done.has(c.id) ? 'ok' : ''}" data-d="${c.id}" ${mt.done.has(c.id) ? 'disabled' : ''}>${esc(c.b)}</button>`).join('')}</div></div>`;
+  $('#view').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { mt.sel = b.dataset.t; drawMatch(); });
+  $('#view').querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+    if (!mt.sel) return;
+    if (b.dataset.d === mt.sel) { mt.done.add(mt.sel); mt.sel = null; if (mt.done.size === mt.set.length) return endMatch(); drawMatch(); }
+    else { mt.err++; b.classList.add('no'); const s = mt.sel; setTimeout(() => { if (mt && mt.sel === s) drawMatch(); }, 500); }
+  });
+  wireBack();
+}
+function endMatch() {
+  const secs = Math.round((Date.now() - mt.start) / 1e3), clean = mt.err === 0, nb = clean && (!S.games.mt || secs < S.games.mt);
+  if (nb) { S.games.mt = secs; save(); }
+  $('#view').innerHTML = `${backBar('Match pairs')}<div class="panel" style="text-align:center"><div class="score ${clean ? 'pass' : ''}">${secs}s</div><p>${mt.err} miss${mt.err === 1 ? '' : 'es'}${nb ? ' \u00b7 new best' : ''}</p><button class="btn" id="go">New board</button></div>
+  <div class="panel">${mt.set.map(c => `<div class="kv"><b>${esc(c.f)}</b><span>${esc(c.b)}</span></div>`).join('')}</div>`;
+  $('#go').onclick = matchGame; wireBack();
+}
+
+/* ================= LISTEN (hands-free) ================= */
+const aud = { on: false, src: 'mi', gap: 6, rate: 1, voice: '', i: 0, list: [], line: '' };
+let wake = null;
+async function getWake() { try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
+function relWake() { try { wake && wake.release(); } catch (e) {} wake = null; }
+const ASRC = [
+  ['mi', 'Michigan questions'], ['nat', 'National questions'], ['missed', 'Questions I missed'], ['bb', 'My bad beats'],
+  ['num', 'Number facts'], ['cards', 'Michigan number cards'], ['conf', 'Look-alike terms'], ['trees', 'Decision trees, talked through'],
+];
+function audList(src) {
+  const say = q => ({ show: q.s, parts: [`${q.s}`, ...q.o.map((o, i) => `${L[i]}. ${o}`)], ans: `The answer is ${L[q.a]}. ${q.o[q.a]}. ${q.e}` });
+  if (src === 'mi') return shuffle(eligible().filter(q => q.p === 'MI')).slice(0, 40).map(say);
+  if (src === 'nat') return pick(eligible().filter(q => q.p === 'N'), 40).map(say);
+  if (src === 'missed') return shuffle(QS.filter(q => S.q[q.id] && !S.q[q.id].ok)).map(say);
+  if (src === 'bb') return badBeats().map(say);
+  if (src === 'num') return shuffle(NUMS).map(n => ({ show: n[0], parts: [n[0].replace('___', 'blank')], ans: `${n[1]}. ${n[5]}` }));
+  if (src === 'cards') return shuffle(CS.filter(c => c.t === 'number' || (c.p === 'MI' && /\d/.test(c.b)))).map(c => ({ show: c.f, parts: [c.f], ans: c.b }));
+  if (src === 'conf') return shuffle(CONF.flatMap(c => c.items.map(it => ({ show: it[0], parts: [`${it[0]}. Is it ${c.terms.slice(0, -1).join(', ')}${c.terms.length > 1 ? ' or ' : ''}${c.terms[c.terms.length - 1]}?`], ans: `${c.terms[it[1]]}. ${it[2]}` }))));
+  if (src === 'trees') return TREES.flatMap(t => Object.values(t.n).filter(n => n.r).map(n => ({ show: t.t, parts: [t.t], ans: `${n.r}. ${n.t}` })));
+  return [];
+}
+function speakU(text) {
+  return new Promise(res => {
+    if (!('speechSynthesis' in window)) return res(false);
+    const u = new SpeechSynthesisUtterance(text.replace(/\u00d7/g, ' times ').replace(/\u00f7/g, ' divided by ').replace(/\u2153/g, ' and a third').replace(/\u2154/g, ' and two thirds').replace(/\u00bd/g, ' half').replace(/\u00bc/g, ' quarter').replace(/MCL/g, 'M C L').replace(/\bLARA\b/g, 'Lara'));
+    u.rate = aud.rate; const v = speechSynthesis.getVoices().find(v => v.name === aud.voice); if (v) u.voice = v;
+    u.onend = () => res(true); u.onerror = () => res(false); speechSynthesis.speak(u);
+  });
+}
+function listen() {
+  const voices = ('speechSynthesis' in window) ? speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)) : [];
+  const cur = aud.list[aud.i];
+  $('#view').innerHTML = `${backBar('Listen hands-free', view === 'learn' ? 'learn' : 'play')}
+  <p style="margin:6px 0 10px">Reads each question and the choices, pauses so you can answer out loud, then reads the answer and why. Keep this screen open; it stays awake while playing. For the car or the gym, the audio lessons in Learn keep playing with the screen locked.</p>
+  <div class="panel">
+    <label class="small mute" for="asrc">What to play</label>
+    <select id="asrc">${ASRC.map(s => `<option value="${s[0]}" ${aud.src === s[0] ? 'selected' : ''}>${s[1]}</option>`).join('')}</select>
+    <div class="row" style="margin-top:10px"><label class="small mute grow">Thinking time<select id="agap">${[3, 6, 10, 15].map(g => `<option value="${g}" ${aud.gap === g ? 'selected' : ''}>${g} sec</option>`).join('')}</select></label>
+    <label class="small mute grow">Speed<select id="arate">${[0.9, 1, 1.15, 1.3, 1.5].map(r => `<option value="${r}" ${aud.rate === r ? 'selected' : ''}>${r}\u00d7</option>`).join('')}</select></label></div>
+    ${voices.length > 1 ? `<label class="small mute">Voice<select id="avoice"><option value="">Default</option>${voices.map(v => `<option ${aud.voice === v.name ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>` : ''}
+  </div>
+  <div class="panel now" aria-live="polite"><div class="small mute">${aud.list.length ? `${aud.i + 1} of ${aud.list.length}` : 'Ready'}</div><div style="font-size:18px;font-weight:600;margin-top:4px">${esc(aud.line || (cur ? cur.show : 'Press play.'))}</div></div>
+  <div class="row"><button class="btn grow" id="play">${aud.on ? 'Pause' : 'Play'}</button><button class="btn2" id="skip">Skip</button></div>
+  ${!('speechSynthesis' in window) ? '<p class="warn">This browser has no speech engine. Try Safari or Chrome.</p>' : ''}`;
+  $('#asrc').onchange = e => { aud.src = e.target.value; aud.list = []; aud.i = 0; aud.line = ''; if (aud.on) { stopSpeak(); runAud(); } else listen(); };
+  $('#agap').onchange = e => { aud.gap = +e.target.value; };
+  $('#arate').onchange = e => { aud.rate = +e.target.value; };
+  $('#avoice')?.addEventListener('change', e => { aud.voice = e.target.value; });
+  $('#play').onclick = () => { if (aud.on) { aud.on = false; stopSpeak(); relWake(); listen(); } else { aud.on = true; getWake(); runAud(); } };
+  $('#skip').onclick = () => { stopSpeak(); aud.i++; aud.line = ''; if (!aud.on) listen(); };
+  wireBack();
+}
+async function runAud() {
+  if (!aud.list.length) { aud.list = audList(aud.src); aud.i = 0; }
+  if (!aud.list.length) { aud.on = false; aud.line = 'Nothing in that set yet.'; return listen(); }
+  listen();
+  while (aud.on && (view === 'play' || view === 'learn')) {
+    if (aud.i >= aud.list.length) { aud.list = audList(aud.src); aud.i = 0; }
+    const it = aud.list[aud.i], idx = aud.i;
+    aud.line = it.show; if ($('#play')) listen();
+    for (const p of it.parts) { if (!aud.on || aud.i !== idx) break; await speakU(p); await wait(250); }
+    if (!aud.on) break; if (aud.i !== idx) continue;
+    await wait(aud.gap * 1e3); if (!aud.on) break; if (aud.i !== idx) continue;
+    aud.line = it.ans; if ($('#play')) listen();
+    await speakU(it.ans); if (!aud.on) break; if (aud.i !== idx) continue;
+    await wait(1200); aud.i++;
+  }
+}
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => { if (view === 'play' && $('#asrc') && !aud.on) listen(); };
+
+/* ================= PLAY HUB ================= */
+function play(arg) {
+  stopAll();
+  const G = { bet: betHome, light: lightning, blitz: () => blitz(), sort: () => { sr = null; sorter(); }, match: matchGame, math: () => mathGym(), listen };
+  if (arg && G[arg]) return G[arg]();
+  const st = betStats();
+  $('#view').innerHTML = `
+  <h2 style="margin:16px 0 4px;font-size:26px">Play</h2>
+  <p class="mute" style="margin:0 0 12px">Fast reps with stakes and scores. Everything here feeds your readiness estimate.</p>
+  <button class="mode wide hot" data-g="bet"><b>Lock it in</b><span>Bet 1 to 3 units on every answer. Record ${st.w}-${st.l}, ${fmtU(st.u)}. Exposes the confident misses that sink scores.</span></button>
+  <div class="modes" style="margin-top:10px">
+    <button class="mode" data-g="light"><b>Lightning round</b><span>60 seconds, streak multipliers. Best: ${S.games.lr || 0}</span></button>
+    <button class="mode" data-g="blitz"><b>Number blitz</b><span>Every Michigan number until you can\u2019t miss. Misses come back.</span></button>
+    <button class="mode" data-g="sort"><b>Look-alikes</b><span>Void or voidable? Steering or blockbusting? Sort the exam\u2019s favorite twins.</span></button>
+    <button class="mode" data-g="match"><b>Match pairs</b><span>Six terms, six meanings, against the clock.${S.games.mt ? ' Best ' + S.games.mt + 's' : ''}</span></button>
+    <button class="mode" data-g="math"><b>Math gym</b><span>Endless fresh problems, no paper, every trap answer explained.</span></button>
+    <button class="mode" data-g="listen"><b>Listen hands-free</b><span>It reads the question, waits, then tells you the answer and why.</span></button>
+  </div>`;
+  $('#view').querySelectorAll('[data-g]').forEach(b => b.onclick = () => G[b.dataset.g]());
+}
+
+/* ================= LEARN ================= */
+let LES = null, ls = null;
+async function loadLessons() { if (LES) return LES; try { LES = await (await fetch('lessons.json')).json(); } catch (e) { LES = []; } return LES; }
+let AUD = null;
+async function loadAudio() { if (AUD) return AUD; try { const r = await fetch('audio/index.json', { cache: 'no-cache' }); AUD = r.ok ? await r.json() : []; } catch (e) { AUD = []; } return AUD; }
+async function learn(arg) {
+  stopAll();
+  if (arg && arg.startsWith('tree:')) return tree(arg.slice(5));
+  if (arg && arg.startsWith('les:')) return lesson(+arg.slice(4));
+  if (arg === 'listen') return listen();
+  await loadLessons(); const audio = await loadAudio();
+  if (view !== 'learn') return;
+  const st = secStats();
+  const card = l => { const p = S.les[l.sec] || {}, seq = lessonSeq(l).length, s = st[l.sec], n = s ? s.r + s.w : 0;
+    return `<button class="mode" data-l="${l.sec}"><b>${esc(l.title)}</b><span>${SECS[l.sec] && SECS[l.sec][1] === 'MI' ? SECS[l.sec][2] + ' of 35 Michigan questions' : SECS[l.sec] ? SECS[l.sec][2] + '% of national' : ''} \u00b7 ${p.done ? 'Done' : p.max ? Math.round(p.max / seq * 100) + '% read' : 'Not started'}${n ? ' \u00b7 ' + Math.round(s.r / n * 100) + '% right' : ''}</span><i class="lbar"><i style="width:${p.done ? 100 : p.max ? Math.round(p.max / seq * 100) : 0}%"></i></i></button>`; };
+  $('#view').innerHTML = `
+  <h2 style="margin:16px 0 4px;font-size:26px">Learn</h2>
+  <p class="mute" style="margin:0 0 12px">Short screens with a check question every couple of screens. Reading alone fades fast; answering locks it in.</p>
+  ${audio.length ? `<div class="panel"><h3>Audio lessons</h3><p class="mute small" style="margin:4px 0 8px">Real audio files: they keep playing with your screen locked. Good for the car.</p>${audio.map(a => `<div class="aud"><div class="small"><b>${esc(a.t)}</b> <span class="mute">${esc(a.len || '')}</span></div><audio controls preload="none" src="${esc(a.f)}"></audio></div>`).join('')}</div>` : ''}
+  <div class="modes"><button class="mode" data-x="listen"><b>Listen hands-free</b><span>Questions read aloud with a pause to answer.</span></button><button class="mode" data-x="ref"><b>Quick reference</b><span>Michigan numbers, formulas, mnemonics, traps, exam day.</span></button></div>
+  <h3 style="margin:18px 0 8px">Michigan portion (35 questions)</h3><div class="modes">${LES.filter(l => l.sec >= 10).map(card).join('')}</div>
+  <h3 style="margin:18px 0 8px">National portion (80 questions)</h3><div class="modes">${LES.filter(l => l.sec < 10).map(card).join('')}</div>
+  <h3 style="margin:18px 0 8px">Walk-through decision trees</h3><div class="modes">${TREES.map(t => `<button class="mode" data-t="${t.id}"><b>${esc(t.t)}</b><span>${esc(t.d)}${t.p === 'MI' ? ' \u00b7 Michigan' : ''}</span></button>`).join('')}</div>`;
+  $('#view').querySelectorAll('[data-l]').forEach(b => b.onclick = () => lesson(+b.dataset.l));
+  $('#view').querySelectorAll('[data-t]').forEach(b => b.onclick = () => tree(b.dataset.t, 'a'));
+  $('#view').querySelector('[data-x="listen"]').onclick = listen;
+  $('#view').querySelector('[data-x="ref"]').onclick = () => go('notes');
+}
+function lessonSeq(l) {
+  const seq = []; let body = 0;
+  l.screens.forEach((s, i) => { seq.push({ k: 's', i }); if (s.k === 'body' && ++body % 2 === 0) seq.push({ k: 'q' }); });
+  seq.push({ k: 'q' }, { k: 'end' }); return seq;
+}
+async function lesson(sec, step) {
+  await loadLessons(); const l = LES.find(x => x.sec === sec); if (!l) return learn();
+  if (!ls || ls.sec !== sec) ls = { sec, seq: lessonSeq(l), i: step || 0, q: null, picked: null, used: new Set() };
+  const it = ls.seq[ls.i], p = S.les[sec] = S.les[sec] || {}; p.max = Math.max(p.max || 0, ls.i); if (it.k === 'end') p.done = true; save();
+  let body = '';
+  if (it.k === 's') {
+    const s = l.screens[it.i];
+    body = s.k === 'intro' ? `<div class="eyebrow">${esc(s.eyebrow)}</div><h2 class="lh">${esc(s.h)}</h2>${s.meta ? `<p class="lmeta">${s.meta}</p>` : ''}${s.qr.length ? `<div class="qr">${s.qr.map(q => `<div><b>${esc(q[0])}</b><span>${esc(q[1])}</span></div>`).join('')}</div>` : ''}`
+      : `<h3 class="lh3">${esc(s.h)}</h3><div class="lesson" id="lbody">${s.html}</div>`;
+  } else if (it.k === 'q') {
+    if (!ls.q) { const pool = QS.filter(q => q.sec == sec && !ls.used.has(q.id) && (q.src !== 'exam' || !S.hold || S.sims.length)); ls.q = pick(pool, 1)[0] || null; if (ls.q) ls.used.add(ls.q.id); ls.picked = null; }
+    const q = ls.q, ans = ls.picked != null;
+    body = q ? `<div class="eyebrow">Check yourself</div><div class="q">${esc(q.s)}</div>${q.o.map((o, i) => optBtn(o, i, ans, q.a, ls.picked, q.n && q.n[i])).join('')}${ans ? `<div class="why"><b>${ls.picked === q.a ? 'Right.' : 'Not quite.'}</b> ${esc(q.e)}</div>` : ''}` : '<p>No check question left for this topic.</p>';
+  } else {
+    const s = secStats()[sec], n = s.r + s.w;
+    body = `<div class="panel" style="text-align:center"><h2>Lesson done</h2><p class="mute">${n ? `You\u2019re at ${Math.round(s.r / n * 100)}% on this topic across ${n} answers.` : ''} Now drill it while it\u2019s fresh.</p><button class="btn" id="drill" style="width:100%">Drill this topic (12 questions)</button></div>`;
+  }
+  const needAns = it.k === 'q' && ls.q && ls.picked == null;
+  $('#view').innerHTML = `${backBar(l.title, 'learn')}
+  <div class="prog"><i style="width:${ls.i / (ls.seq.length - 1) * 100}%"></i></div>
+  <div class="lpanel">${body}</div>
+  <div class="row lnav"><button class="btn2" id="lp" ${ls.i ? '' : 'disabled'}>Back</button>${it.k === 's' ? `<button class="btn2" id="read">Read aloud</button>` : ''}<span class="grow"></span>${it.k !== 'end' ? `<button class="btn" id="ln" ${needAns ? 'disabled' : ''}>${needAns ? 'Answer first' : 'Next'}</button>` : ''}</div>`;
+  if (it.k === 'q' && ls.q && ls.picked == null) $('#view').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { ls.picked = +b.dataset.o; record(ls.q, ls.picked === ls.q.a); save(); lesson(sec); });
+  $('#ln')?.addEventListener('click', () => { stopSpeak(); ls.i++; ls.q = null; ls.picked = null; lesson(sec); window.scrollTo(0, 0); });
+  $('#lp').onclick = () => { stopSpeak(); if (ls.i) { ls.i--; ls.q = null; ls.picked = null; lesson(sec); window.scrollTo(0, 0); } };
+  $('#read')?.addEventListener('click', () => { stopSpeak(); speakU($('.lpanel').innerText); });
+  $('#drill')?.addEventListener('click', () => { ls = null; startQuiz('topic', String(sec)); });
+  $('#view').querySelector('[data-back]').onclick = () => { stopSpeak(); go('learn'); };
+}
+let tr = null;
+function tree(id, node) {
+  const t = TREES.find(x => x.id === id); if (!t) return learn();
+  if (!tr || tr.id !== id || node === 'a') tr = { id, path: ['a'] };
+  else if (node) tr.path.push(node);
+  const cur = t.n[tr.path[tr.path.length - 1]];
+  $('#view').innerHTML = `${backBar(t.t, 'learn')}
+  <div class="trail">${tr.path.slice(0, -1).map((k, i) => { const nd = t.n[k], nxt = tr.path[i + 1], o = nd.o.find(x => x[1] === nxt); return `<div><span class="mute small">${esc(nd.q)}</span><br><b>${esc(o ? o[0] : '')}</b></div>`; }).join('')}</div>
+  ${cur.q ? `<div class="panel now"><div class="q" style="margin:0 0 10px">${esc(cur.q)}</div>${cur.o.map(o => `<button class="opt" data-n="${o[1]}"><span>${esc(o[0])}</span></button>`).join('')}</div>`
+    : `<div class="panel now result"><div class="eyebrow">Answer</div><h2 style="margin:6px 0 8px">${esc(cur.r)}</h2><p style="margin:0">${esc(cur.t)}</p></div>
+  <div class="row"><button class="btn2" id="re">Start over</button><span class="grow"></span><button class="btn" id="dr">Drill this topic</button></div>`}
+  ${tr.path.length > 1 ? `<p><button class="btn2" id="up">Undo last step</button></p>` : ''}`;
+  $('#view').querySelectorAll('[data-n]').forEach(b => b.onclick = () => tree(id, b.dataset.n));
+  $('#re')?.addEventListener('click', () => tree(id, 'a'));
+  $('#up')?.addEventListener('click', () => { tr.path.pop(); tree(id); });
+  $('#dr')?.addEventListener('click', () => startQuiz('topic', String(t.sec)));
+  wireBack();
 }
 
 /* ---------- keyboard ---------- */
@@ -670,6 +1589,7 @@ addEventListener('keydown', e => {
 });
 
 /* ---------- boot ---------- */
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 fetch('bank.json').then(r => r.json()).then(d => {
   D = d; QS = d.q; CS = d.c; SECS = d.secs; QS.forEach(q => byId[q.id] = q);
   go(location.hash.slice(1) || 'today');
