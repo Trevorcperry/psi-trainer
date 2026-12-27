@@ -1,0 +1,110 @@
+[
+ {
+  "f": "audio/nums_mi.mp3",
+  "t": "Michigan numbers, rapid fire",
+  "len": "about 6 min",
+  "slug": "nums_mi"
+ },
+ {
+  "f": "audio/nums_nat.mp3",
+  "t": "National numbers, rapid fire",
+  "len": "about 3 min",
+  "slug": "nums_nat"
+ },
+ {
+  "f": "audio/lookalikes.mp3",
+  "t": "Look-alike terms",
+  "len": "about 11 min",
+  "slug": "lookalikes"
+ },
+ {
+  "f": "audio/trees.mp3",
+  "t": "Decision trees, talked through",
+  "len": "about 9 min",
+  "slug": "trees"
+ },
+ {
+  "f": "audio/sec01.mp3",
+  "t": "Lesson 1: Property Ownership & Land Use Controls",
+  "len": "about 7 min",
+  "slug": "sec01"
+ },
+ {
+  "f": "audio/sec02.mp3",
+  "t": "Lesson 2: Agency & Fiduciary Duties",
+  "len": "about 7 min",
+  "slug": "sec02"
+ },
+ {
+  "f": "audio/sec03.mp3",
+  "t": "Lesson 3: Property Disclosures",
+  "len": "about 5 min",
+  "slug": "sec03"
+ },
+ {
+  "f": "audio/sec04.mp3",
+  "t": "Lesson 4: Contracts",
+  "len": "about 5 min",
+  "slug": "sec04"
+ },
+ {
+  "f": "audio/sec05.mp3",
+  "t": "Lesson 5: Financing & Mortgages",
+  "len": "about 4 min",
+  "slug": "sec05"
+ },
+ {
+  "f": "audio/sec06.mp3",
+  "t": "Lesson 6: Transfer of Title & Closing",
+  "len": "about 5 min",
+  "slug": "sec06"
+ },
+ {
+  "f": "audio/sec07.mp3",
+  "t": "Lesson 7: Brokerage Operations & Antitrust",
+  "len": "about 3 min",
+  "slug": "sec07"
+ },
+ {
+  "f": "audio/sec08.mp3",
+  "t": "Lesson 8: Valuation & Appraisal",
+  "len": "about 4 min",
+  "slug": "sec08"
+ },
+ {
+  "f": "audio/sec09.mp3",
+  "t": "Lesson 9: Real Estate Math",
+  "len": "about 3 min",
+  "slug": "sec09"
+ },
+ {
+  "f": "audio/sec10.mp3",
+  "t": "Lesson 10: Michigan License Law & LARA",
+  "len": "about 5 min",
+  "slug": "sec10"
+ },
+ {
+  "f": "audio/sec11.mp3",
+  "t": "Lesson 11: Michigan Fair Housing & Statutes",
+  "len": "about 6 min",
+  "slug": "sec11"
+ },
+ {
+  "f": "audio/sec12.mp3",
+  "t": "Lesson 12: Michigan Agency & Disclosure",
+  "len": "about 4 min",
+  "slug": "sec12"
+ },
+ {
+  "f": "audio/sec13.mp3",
+  "t": "Lesson 13: Michigan Contracts & Financing",
+  "len": "about 5 min",
+  "slug": "sec13"
+ },
+ {
+  "f": "audio/sec14.mp3",
+  "t": "Lesson 14: Michigan Specialized Areas & Calculations",
+  "len": "about 4 min",
+  "slug": "sec14"
+ }
+]
